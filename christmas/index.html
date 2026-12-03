@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet"></noscript>
 <style>
 /* Layout: one full-bleed night world; HUD floats at the edges; every place opens as a full-screen sheet. Single committed look (night + gold), so no light theme. */
 :root{
@@ -168,7 +168,7 @@ a.lnk{color:var(--gold);font-weight:800;text-underline-offset:3px}
   </section>
 
   <section id="nameScr" class="scr" hidden>
-    <p class="eyebrow" data-id="Ayat pegangan 2026" data-en="Your verse for 2026">Ayat pegangan 2026</p>
+    <p class="eyebrow" data-id="Ayat pegangan 2027" data-en="Your verse for 2027">Ayat pegangan 2027</p>
     <h1 style="font-size:clamp(36px,9vw,64px)"><span data-id="Siapa" data-en="What is">Siapa</span> <em data-id="namamu?" data-en="your name?">namamu?</em></h1>
     <p class="lede" data-id="Di Gereja, kamu akan menerima satu ayat yang dipilih khusus untukmu. Pegang ayat itu sepanjang tahun." data-en="At the Church you will receive one verse chosen just for you. Hold on to it all year."></p>
     <form id="nameForm" class="row" style="flex-direction:column;align-items:center;width:100%"><label for="nameIn" class="eyebrow" data-id="Nama" data-en="Name">Nama</label>
@@ -2800,7 +2800,7 @@ const cv=$('#world'),cx=cv.getContext('2d');
 const P={x:1100,y:880,dir:'u',gender:'m',ph:0,moving:false};
 let path=[],dest=null,mode='title',sparks=[],camX=P.x,camY=P.y,dpr=1,vw=0,vh=0,zoom=1,near=null,keyState={},joyV=[0,0],last=0,T0=performance.now();
 for(let i=0;i<70;i++)sparks.push({x:Math.random()*WW,y:Math.random()*WH,r:Math.random()*2+.6,v:Math.random()*10+6,p:Math.random()*6});
-function resize(){const a=$('#app');vw=a.clientWidth;vh=a.clientHeight;dpr=Math.min(window.devicePixelRatio||1,2);cv.width=vw*dpr;cv.height=vh*dpr;zoom=clamp(Math.min(vw/760,vh/560),.62,1.4)}
+function resize(){const a=$('#app');vw=a.clientWidth;vh=a.clientHeight;dpr=Math.min(window.devicePixelRatio||1,window.__dprCap||1.5);cv.width=vw*dpr;cv.height=vh*dpr;zoom=clamp(Math.min(vw/760,vh/560),.62,1.4)}
 window.addEventListener('resize',resize);
 const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 
@@ -2836,7 +2836,10 @@ function draw(t){
   for(const p of PLACES){const lp={bekasi:[400,418],jakarta:[1800,418],church:[1100,118],manger:[420,940],shepherds:[1800,985],magi:[1100,1230],cross:[230,34]}[p.id];if(lp)label(cx,tr(p.name),lp[0],lp[1],p.n||'',t)}
   for(const q of sparks){const y=((q.y-t*q.v)%WH+WH)%WH,x=q.x+Math.sin(t*.6+q.p)*14;if(x<x0||x>x1||y<camY-hh-20||y>camY+hh+20)continue;cx.globalAlpha=.4+.4*Math.sin(t*2+q.p);ell(cx,x,y,q.r,q.r,'#f6dc9a')}cx.globalAlpha=1;
 }
-function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;const t=(now-T0)/1000;if(mode==='world'&&!overlayOpen())update(dt);else if(mode==='title'||mode==='pick'){P.moving=false}draw(t);requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;const t=(now-T0)/1000;if(mode==='world'&&!overlayOpen())update(dt);else if(mode==='title'||mode==='pick'){P.moving=false}
+  /* perf: the title/name/pick screens and overlays are opaque, so skip drawing the world under them; drop resolution if frames are slow */
+  if(!(mode==='title'||mode==='pick'||overlayOpen())){const t0=performance.now();draw(t);const ms=performance.now()-t0;window.__ema=(window.__ema||16)*.92+ms*.08;if(window.__ema>16&&(window.__dprCap||1.5)>1&&!window.__slow){window.__slow=1;window.__dprCap=1;resize()}}
+  requestAnimationFrame(loop)}
 const overlayOpen=()=>!$('#sheet').hidden||!$('#cardv').hidden||!$('#story').hidden;
 
 /* ===================== INPUT ===================== */
@@ -2891,8 +2894,8 @@ function recapHTML(id){
 }
 function churchHTML(){
   const y=myVerse(),idl=lang==='id',nm=esc(me.name);
-  const mine=taken()?`<div class="glass"><span class="ref">${idl?'Ayat pegangan 2026 untuk':'Your verse for 2026, for'} ${nm}</span><q>${esc(y.t)}</q><span class="ref">${esc(vref(y))} · NLT</span>${idl?`<p style="font-size:15px;color:var(--sage)">${esc(y.g)}</p>`:''}<button class="btn" data-card="${y.id}" data-personal="1">${idl?'Buka kartu ayatmu':'Open your verse card'}</button></div><p class="fine">${idl?'Screenshot kartu ini dan simpan. Ini ayat peganganmu sampai akhir 2026. Baca dan renungkan lagi sepanjang tahun.':'Screenshot your card and keep it. This is your verse until the end of 2026. Come back to it through the year.'}</p>`
-   :`<div class="glass"><span class="ref">${idl?'Ayat pegangan 2026':'Your verse for 2026'}</span><q>${idl?`${nm}, ada satu ayat yang disiapkan khusus untukmu.`:`${nm}, there is one verse prepared just for you.`}</q><button class="btn" data-take="1">${idl?'Ambil ayat peganganku':'Take my verse'}</button></div><p class="fine">${idl?'Setiap orang menerima ayat yang berbeda. Ambil dengan tenang, lalu pegang sepanjang tahun.':'Everyone receives a different verse. Take yours quietly, then hold on to it all year.'}</p>`;
+  const mine=taken()?`<div class="glass"><span class="ref">${idl?'Ayat pegangan 2027 untuk':'Your verse for 2027, for'} ${nm}</span><q>${esc(y.t)}</q><span class="ref">${esc(vref(y))} · NLT</span>${idl?`<p style="font-size:15px;color:var(--sage)">${esc(y.g)}</p>`:''}<button class="btn" data-card="${y.id}" data-personal="1">${idl?'Buka kartu ayatmu':'Open your verse card'}</button></div><p class="fine">${idl?'Screenshot kartu ini dan simpan. Ini ayat peganganmu sampai akhir 2027. Baca dan renungkan lagi sepanjang tahun.':'Screenshot your card and keep it. This is your verse until the end of 2027. Come back to it through the year.'}</p>`
+   :`<div class="glass"><span class="ref">${idl?'Ayat pegangan 2027':'Your verse for 2027'}</span><q>${idl?`${nm}, ada satu ayat yang disiapkan khusus untukmu.`:`${nm}, there is one verse prepared just for you.`}</q><button class="btn" data-take="1">${idl?'Ambil ayat peganganku':'Take my verse'}</button></div><p class="fine">${idl?'Setiap orang menerima ayat yang berbeda. Ambil dengan tenang, lalu pegang sepanjang tahun.':'Everyone receives a different verse. Take yours quietly, then hold on to it all year.'}</p>`;
   return `<h2>${idl?'Gereja':'The Church'}</h2>
    <p>${idl?'Gereja bukan sekadar bangunan. Gereja adalah umat yang dikumpulkan oleh Yesus, yang datang lewat palungan di Betlehem dan mati di salib untuk kita. Tahun ini kita berjalan bersama-Nya. Tahun depan pun begitu. Satu ayat disiapkan untuk setiap orang, supaya ada firman yang dipegang di hari yang mudah maupun yang sulit.':'The church is more than a building. It is the people Jesus gathers, the one who came through the manger in Bethlehem and died on the cross for us. We have walked with Him this year, and we will next year. One verse is prepared for each person, so there is a word to hold on to on easy days and hard ones.'}</p>${mine}`;
 }
@@ -2953,7 +2956,7 @@ function getBase(){
   if(!b&&/^https?:$/.test(location.protocol)&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)&&!/(^|\.)claude\.ai$|claudeusercontent|claude\.com$/.test(location.hostname))b=location.origin+location.pathname;
   if(b&&!/\/$/.test(b)&&!/\.html?$/.test(b))b+='/';return b}
 function shareUrl(id,pname,theme){const b=getBase();if(!b)return null;const p=new URLSearchParams({s:id,n:pname||'',t:theme||'night',l:lang});return `${b}#${p.toString()}`}
-function qrText(v,pname){const head=(pname?(lang==='id'?'Ayat pegangan 2026 untuk '+pname:'Verse for 2026 for '+pname)+'\n':'');const body=`“${v.t}” — ${v.ref} (NLT)`;const full=head+body;return full.length<=520?full:head+v.ref+' (NLT)'}
+function qrText(v,pname){const head=(pname?(lang==='id'?'Ayat pegangan 2027 untuk '+pname:'Verse for 2027 for '+pname)+'\n':'');const body=`“${v.t}” — ${v.ref} (NLT)`;const full=head+body;return full.length<=520?full:head+v.ref+' (NLT)'}
 function wrapText(c,text,maxW){const words=text.split(' '),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
 async function renderCard(id,theme,pname,story){
   const key=id+theme+lang+(pname||'')+(story?'S':'');if(cardCache[key])return cardCache[key];
@@ -2965,7 +2968,7 @@ async function renderCard(id,theme,pname,story){
   c.strokeStyle=th.acc;c.globalAlpha=.35;c.lineWidth=3;c.beginPath();c.arc(W/2,640,330,Math.PI,0);c.lineTo(W/2+330,1300);c.moveTo(W/2-330,640);c.lineTo(W/2-330,1300);c.stroke();c.globalAlpha=1;
   drawLogo(c,W/2,230,112,th.ink,th.acc);
   glow(c,W/2,400,260,theme==='dawn'?'47,91,69':'227,184,102',theme==='dawn'?.18:.35);star4(c,W/2,400,64,th.acc,.26);
-  c.font=`800 24px ${SANS}`;c.fillStyle=th.sub;spaced(c,pname?(lang==='id'?'AYAT PEGANGAN 2026 UNTUK':'YOUR VERSE FOR 2026'):(lang==='id'?'NATAL 2026':'CHRISTMAS 2026'),W/2,520,9);
+  c.font=`800 24px ${SANS}`;c.fillStyle=th.sub;spaced(c,pname?(lang==='id'?'AYAT PEGANGAN 2027 UNTUK':'YOUR VERSE FOR 2027'):(lang==='id'?'NATAL 2026':'CHRISTMAS 2026'),W/2,520,9);
   let nameBottom=600;if(pname){let ns=84;c.textAlign='center';for(;ns>=34;ns-=2){c.font=`700 ${ns}px ${SERIF}`;if(c.measureText(pname).width<=600)break}c.fillStyle=th.acc;c.fillText(pname,W/2,610);nameBottom=650}
   // verse
   const text=v.t,maxW=620,top=nameBottom,bot=1320;let size=74,lines;
@@ -2987,7 +2990,7 @@ async function openCard(id,theme,personal){
   cardv.innerHTML=`<div class="ov-top pad" style="width:100%;max-width:720px"><span class="eyebrow">${personal?esc(me.name)+" · ":""}${esc(vref(VBY[id]))}</span><button class="btn-i" data-x="1">${lang==='id'?'Tutup':'Close'}</button></div>
    <div class="stage"><img alt="${esc(VBY[id].t)}" id="cimg"></div>
    <div class="bar">${Object.keys(THEMES).map(k=>`<button class="th" data-th="${k}" aria-label="${k}" aria-pressed="${k===curCard.theme}" style="background:linear-gradient(135deg,${THEMES[k].b1} 50%,${THEMES[k].acc} 50%)"></button>`).join('')}<button class="btn-i" data-copy="1">${lang==='id'?'Salin teks':'Copy text'}</button></div>
-   <p class="hint pad">${personal?(lang==='id'?'Ini ayat peganganmu untuk 2026. Screenshot kartu ini, atau tekan lama gambar untuk menyimpannya.':'This is your verse for 2026. Take a screenshot, or press and hold the image to save it.'):(lang==='id'?'Screenshot layar ini, atau tekan lama gambar untuk menyimpannya. Scan QR dengan ponsel untuk mendapatkan kartu ini sebagai gambar Instagram Story.':'Take a screenshot, or press and hold the image to save it. Scan the QR with a phone to get this card as an Instagram Story image.')}</p><p class="hint pad nlt">Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Inc., Carol Stream, Illinois 60188. All rights reserved.</p>`;
+   <p class="hint pad">${personal?(lang==='id'?'Ini ayat peganganmu untuk 2027. Screenshot kartu ini, atau tekan lama gambar untuk menyimpannya.':'This is your verse for 2027. Take a screenshot, or press and hold the image to save it.'):(lang==='id'?'Screenshot layar ini, atau tekan lama gambar untuk menyimpannya. Scan QR dengan ponsel untuk mendapatkan kartu ini sebagai gambar Instagram Story.':'Take a screenshot, or press and hold the image to save it. Scan the QR with a phone to get this card as an Instagram Story image.')}</p><p class="hint pad nlt">Scripture quotations are taken from the Holy Bible, New Living Translation, copyright © 1996, 2004, 2015 by Tyndale House Foundation. Used by permission of Tyndale House Publishers, Inc., Carol Stream, Illinois 60188. All rights reserved.</p>`;
   const u=await renderCard(id,curCard.theme,personal?me.name:'');if(curCard.id===id){const im=$('#cimg');if(im)im.src=u}
 }
 cardv.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -3101,10 +3104,10 @@ async function phoneSave(){
   if(!VBY[id])return false;if(q.get('l')==='en'||q.get('l')==='id'){lang=q.get('l')}
   const idl=lang==='id',box=$('#savev');box.hidden=false;$('#title').hidden=true;
   box.innerHTML=`<div class="ov-top pad" style="width:100%;max-width:520px"><span class="eyebrow">${esc(nm?nm+' · ':'')}${esc(vref(VBY[id]))}</span></div><div class="stage"><img alt="" id="simg" style="max-height:68vh;width:auto;max-width:100%;border-radius:14px"></div>
-   <div class="bar" style="gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" id="sdl" download="ayat-pegangan-2026.png" style="text-decoration:none;display:inline-flex;align-items:center">${idl?'Simpan gambar':'Save image'}</a><button class="btn ghost" id="ssh" hidden>${idl?'Bagikan / Story':'Share / Story'}</button></div>
+   <div class="bar" style="gap:10px;flex-wrap:wrap;justify-content:center"><a class="btn" id="sdl" download="ayat-pegangan-2027.png" style="text-decoration:none;display:inline-flex;align-items:center">${idl?'Simpan gambar':'Save image'}</a><button class="btn ghost" id="ssh" hidden>${idl?'Bagikan / Story':'Share / Story'}</button></div>
    <p class="hint pad">${idl?'Ukuran Instagram Story (1080 × 1920). Tekan Simpan gambar, atau tekan lama gambar. Lalu unggah ke Story-mu.':'Instagram Story size (1080 × 1920). Tap Save image, or press and hold the picture. Then post it to your Story.'}</p><p class="hint pad nlt">${NOTE_EN_TXT}</p>`;
   const u=await renderCard(id,th,nm,true);$('#simg').src=u;
-  const blob=await (await fetch(u)).blob(),file=new File([blob],'ayat-pegangan-2026.png',{type:'image/png'});
+  const blob=await (await fetch(u)).blob(),file=new File([blob],'ayat-pegangan-2027.png',{type:'image/png'});
   $('#sdl').href=URL.createObjectURL(blob);
   if(navigator.canShare&&navigator.canShare({files:[file]})){const b=$('#ssh');b.hidden=false;b.onclick=()=>navigator.share({files:[file]}).catch(()=>{})}
   return true}
