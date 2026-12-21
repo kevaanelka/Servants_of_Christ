@@ -478,6 +478,10 @@ input:focus{box-shadow:none;outline:2px solid var(--gold);outline-offset:1px}
 @keyframes breathe{0%,100%{transform:scale(.72)}50%{transform:scale(1.08)}}
 .stat .btn.sm{padding:6px 12px;font-size:13px;min-height:0;width:auto}
 .dock .dk{min-width:0}
+/* v11 flat link banners, readable */
+.banner{border-radius:10px;border:1.5px solid #131a16;box-shadow:3px 3px 0 #0a100a}
+.banner b{font-size:17px}.banner span{font-size:14px;opacity:1}.banner small{font-size:13px;opacity:.85;line-height:1.4}
+.g0{background:#e0a83e!important}.g1{background:#8aa586!important}.g2{background:#c9bfa3!important}.g3{background:#d2603f!important}
 </style>
 </head>
 <body>
@@ -921,6 +925,34 @@ window.ORTHODOX = [
  {c:"E",q:"“In Christ, Jew and Gentile are made one new people.”",ref:"Ephesians 2:14"},
  {c:"E",q:"“Christians are to pray for those who persecute them.”",ref:"Matthew 5:44"}
 ];
+
+/* v11 additions: more errors, more sound statements */
+HERESIES.push(
+ {id:"Donatism",c:"E",era:"4th century",fix:"A sermon or a sacrament does not depend on how holy the minister is. Paul calls himself and Apollos servants, and says it is God who gives the growth.",ref:"1 Corinthians 3:5-7",q:["“Baptism from a pastor who once failed under pressure is worthless. The church must be pure, or its blessings do not count.”","“If the preacher has a hidden sin, nothing he says or does in Christ's name has any real effect on you.”"]},
+ {id:"Pantheism",c:"H",era:"Ancient and modern",fix:"God is the Creator, distinct from what He made. Paul warns against worshipping the creature instead of the Creator, and tells Athens that God does not live in things made by hands.",ref:"Romans 1:25",q:["“God is not a person above the world. God is the world: every tree, star and human is a piece of God.”","“There is no Creator and creation, only one divine everything. To look at the sky is to look at God Himself.”"]},
+ {id:"Deism",c:"B",era:"17th–18th century",fix:"God is not a distant clockmaker. In Christ all things are held together, and the Father feeds the birds and numbers our hairs.",ref:"Colossians 1:17",q:["“God wound up the universe like a clock and walked away. He does not answer prayer or step into history.”","“Miracles are impossible because God never touches the world after creation. We are on our own.”"]},
+ {id:"Dualism",c:"H",era:"3rd century (Manichaeism)",fix:"Evil is not an equal rival to God. Satan is a created being under God's authority, as Job 1 shows, and everything in heaven and earth was made through Christ.",ref:"Colossians 1:16",q:["“Good and evil are two equal gods locked in an endless war, and neither one can win.”","“The devil is as powerful and eternal as God. The universe is simply a battlefield between two equals.”"]},
+ {id:"Religious pluralism",c:"S",era:"Modern",fix:"Jesus does not present Himself as one road among many. He says no one comes to the Father except through Him, and Peter says there is no other name by which we must be saved.",ref:"John 14:6",q:["“All religions are different paths up the same mountain. What matters is that you are sincere, not whom you trust.”","“Jesus is one wise teacher among many. Following any path with a good heart will bring you to God.”"]},
+ {id:"Kenotic loss of deity",c:"C",era:"19th century",fix:"Philippians 2 says Christ emptied Himself by taking the form of a servant, not by ceasing to be God. He laid aside privilege, not His divine nature.",ref:"Philippians 2:6-8",q:["“When the Son became human, He stopped being God for a time and gave up every divine attribute.”","“On earth Jesus was no longer divine at all. He became fully God again only after the resurrection.”"]},
+ {id:"Impersonal Spirit",c:"T",era:"4th century",fix:"The Holy Spirit is a person, not a force. Peter says that lying to the Spirit is lying to God, and the Spirit speaks, teaches, and can be grieved.",ref:"Acts 5:3-4",q:["“The Holy Spirit is not someone. It is God's energy, like electricity, that we can tap into and use.”","“Talking about the Spirit as a person is a mistake. The Spirit is only a power that God sends out.”"]},
+ {id:"Partial inspiration",c:"B",era:"Modern",fix:"Paul says all Scripture is God-breathed, not just the parts that suit us. Peter says the prophets spoke as they were carried along by the Holy Spirit.",ref:"2 Timothy 3:16",q:["“Only the parts of the Bible that feel true to you were inspired. The rest is simply old human opinion.”","“God inspired the Bible's main ideas, but its details and commands are only the authors' own guesses.”"]}
+);
+ORTHODOX.push(
+ {c:"C",q:"“Jesus is Lord, and one day every knee will bow to Him.”",ref:"Philippians 2:10-11"},
+ {c:"C",q:"“The Son is the radiance of God's glory and the exact imprint of His nature.”",ref:"Hebrews 1:3"},
+ {c:"T",q:"“The Spirit hovered over the waters at creation, and now makes His home in believers.”",ref:"Genesis 1:2; 1 Corinthians 6:19"},
+ {c:"T",q:"“The Father sends the Son, and the Son sends the Spirit, so that we may know God.”",ref:"John 14:26"},
+ {c:"S",q:"“Believers are adopted as God's children and may call Him Father.”",ref:"Romans 8:15"},
+ {c:"S",q:"“The right response to the gospel is to repent and believe.”",ref:"Mark 1:15"},
+ {c:"S",q:"“On the cross Jesus said, 'It is finished', and the work was done.”",ref:"John 19:30"},
+ {c:"H",q:"“Work and marriage were good gifts from God even before the fall.”",ref:"Genesis 2:15,24"},
+ {c:"H",q:"“The heavens declare the glory of God, and the skies proclaim His handiwork.”",ref:"Psalm 19:1"},
+ {c:"B",q:"“Your word is a lamp to my feet and a light to my path.”",ref:"Psalm 119:105"},
+ {c:"B",q:"“God is not a man that He should lie. What He says, He will do.”",ref:"Numbers 23:19"},
+ {c:"E",q:"“Believers devote themselves to teaching, fellowship, bread and prayer.”",ref:"Acts 2:42"},
+ {c:"E",q:"“Elders are to shepherd God's flock willingly, as examples and not as lords.”",ref:"1 Peter 5:2-3"},
+ {c:"E",q:"“Christ must reign until He has put every enemy under His feet.”",ref:"1 Corinthians 15:25"}
+);
 </script>
 <script>/* SELAH — content pools 4 & 5: Passage Detective cases + Daily Scrolls.
    Clues run from hardest to easiest. */
@@ -2719,7 +2751,7 @@ function linksGame(){
   function finish(win,gotN){
     const sc=win?400+(4-mist)*50:gotN*100;
     const reads=[];groups.forEach(a=>{const m=a.g.n.match(/\(([^)]*\d[^)]*)\)/);if(m)reads.push([m[1],a.g.t+' — '+m[1]])});
-    later(()=>results({id:'links',title:'The Bridge',kicker:win?'Linked!':'The bridge held… barely',score:sc,sub:win?`${4-mist} light left`:`${gotN} of 4 links found`,xp:Math.round(sc*.12),reads:reads.slice(0,3),shareName:'Cross Links',again:linksGame}),1400);
+    later(()=>{const bn=$('#bn');const bt=document.createElement('button');bt.className='btn';bt.style.cssText='width:100%;margin-top:14px';bt.textContent='See my result';bn.insertAdjacentElement('afterend',bt);const pm=document.createElement('div');pm.className='small';pm.style.cssText='text-align:center;margin-top:10px';pm.textContent='Take your time and read why each group connects.';bn.insertAdjacentElement('afterend',pm);$('#con').style.display='none';sheet.scrollTo({top:sheet.scrollHeight,behavior:'smooth'});bt.onclick=()=>{sfx.tap();results({id:'links',title:'The Bridge',kicker:win?'Linked!':'The bridge held… barely',score:sc,sub:win?`${4-mist} light left`:`${gotN} of 4 links found`,xp:Math.round(sc*.12),reads:reads.slice(0,3),shareName:'Cross Links',again:linksGame})}},900);
   }
   $('#con').onclick=()=>{
     if(sel.length!==4)return;
@@ -2749,13 +2781,13 @@ function gHeresy(){
 }
 function heresyGame(){
   const rc=recent('heresy');let hs=shuffle(HERESIES.filter(h=>!rc.includes(h.id)));if(hs.length<8)hs=shuffle(HERESIES);hs=hs.slice(0,8);hs.forEach(h=>remember('heresy',h.id,10));
-  let r=0,score=0,lives=3,streak=0;const met=[],okList=[];
+  let r=0,score=0,lives=3,streak=0;const met=[],okList=[],usedDec=new Set();
   const livesHTML=()=>[0,1,2].map(i=>`<i class="${i<lives?'':'off'}"></i>`).join('');
   function round(){
     if(r>=hs.length||lives<=0)return end();
     const h=hs[r];const q=pick(h.q);
     let cand=ORTHODOX.filter(o=>o.c===h.c);if(streak<2)cand=ORTHODOX;
-    let dec=shuffle(cand).slice(0,3);if(dec.length<3)dec=dec.concat(shuffle(ORTHODOX).slice(0,3-dec.length));
+    let fresh=cand.filter(o=>!usedDec.has(o.q));if(fresh.length<3)fresh=ORTHODOX.filter(o=>!usedDec.has(o.q));let dec=shuffle(fresh).slice(0,3);if(dec.length<3)dec=dec.concat(shuffle(ORTHODOX).slice(0,3-dec.length));dec.forEach(d=>usedDec.add(d.q));
     const cards=shuffle([{q,bad:true,h},...dec.map(d=>({q:d.q,ref:d.ref,bad:false}))]);
     let live=true,left=22,hinted=false;
     show(`${head('Round '+(r+1)+' of '+hs.length,{hint:true,score:true})}${pipHTML(hs.length,r,okList)}
@@ -2797,8 +2829,7 @@ function heresyGame(){
   }
   function end(){
     results({id:'heresy',title:'The Watchtower',kicker:lives>0?'The tower is secure':'The watch is over',score,sub:`${met.length} errors studied · ${lives} ${lives===1?'life':'lives'} left`,xp:Math.round(score*.07),
-     reads:met.slice(0,4).map(h=>[h.ref,h.id+' — '+h.ref]),shareName:'Spot the Heresy',again:gHeresy,
-     extra:`<div class="card"><div class="kicker">Errors you met</div><div class="chipset" style="margin-top:10px;justify-content:flex-start">${met.map(h=>`<span class="chipbtn" style="font-size:13px">${esc(h.id)}</span>`).join('')}</div></div>`});
+     reads:met.slice(0,4).map(h=>[h.ref,h.id+' — '+h.ref]),shareName:'Spot the Heresy',again:gHeresy});
   }
   round();
 }
