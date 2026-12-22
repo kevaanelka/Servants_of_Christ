@@ -482,6 +482,20 @@ input:focus{box-shadow:none;outline:2px solid var(--gold);outline-offset:1px}
 .banner{border-radius:10px;border:1.5px solid #131a16;box-shadow:3px 3px 0 #0a100a}
 .banner b{font-size:17px}.banner span{font-size:14px;opacity:1}.banner small{font-size:13px;opacity:.85;line-height:1.4}
 .g0{background:#e0a83e!important}.g1{background:#8aa586!important}.g2{background:#c9bfa3!important}.g3{background:#d2603f!important}
+/* v11 Bridge + Watchtower design */
+.bridgebar{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.bridgebar .planks{display:flex;gap:4px;flex:1}
+.planks i{flex:1;height:12px;border-radius:2px;background:#b98a4a;border:1.5px solid #131a16;box-shadow:0 2px 0 #131a16;transition:transform .5s cubic-bezier(.5,0,1,.6),opacity .5s}
+.planks i.off{transform:translateY(26px) rotate(14deg);opacity:0}
+.bridgebar .bc{font-weight:800;color:var(--gold2)}
+#screen[data-g=links] .tile{background:#f1e7d0;color:#1d1a12;border:1.5px solid #131a16;border-radius:8px;box-shadow:0 3px 0 #131a16;min-height:68px}
+#screen[data-g=links] .tile.sel{background:#e0a83e;transform:translateY(3px);box-shadow:0 0 0 #131a16}
+.banner .lk{display:block;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+.note .src{display:block;font-family:var(--body);font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8a5c14;margin:0 0 6px}
+#screen[data-g=heresy] .pulpit{gap:14px}
+.explain{background:var(--card2)!important;border:1.5px solid var(--rule)!important;border-left:5px solid var(--gold)!important;border-radius:8px!important;box-shadow:4px 4px 0 rgba(0,0,0,.45);padding:16px 18px;line-height:1.55}
+.explain b{color:var(--gold2)!important;font-size:20px}
+.note{background:#f1e7d0!important}
 </style>
 </head>
 <body>
@@ -863,6 +877,15 @@ window.LINKS = [
  {t:"Prisons & chains", n:"Places where faithful servants were locked up.", i:["Philippi jail","Lions' den","Fiery furnace","Dry cistern","Patmos","Pharaoh's prison"]},
  {t:"Things Paul survived", n:"2 Corinthians 11 and Acts 27–28.", i:["Shipwreck","Stoning","Snakebite","Beating with rods","Basket over the wall"]}
 ];
+
+/* v11 additions */
+LINKS.push(
+ {t:"Miracles on the water", n:"Jesus and the lake of Galilee (Mark 4, Matthew 14 and 17, Luke 5, John 21).", i:["Calming the storm","Walking on water","Great catch of fish","153 fish","Coin in a fish's mouth"]},
+ {t:"Days of creation", n:"What God made, day by day (Genesis 1:1\u20132:3).", i:["Light","Sky","Dry land","Sun and moon","Birds and fish","Humans","Rest"]},
+ {t:"Early church councils", n:"Gatherings that clarified who Christ is (4th\u20135th century).", i:["Nicaea","Constantinople","Chalcedon","Ephesus"]},
+ {t:"Offerings in Leviticus", n:"The sacrifices of Leviticus 1\u20137.", i:["Burnt offering","Grain offering","Peace offering","Sin offering","Guilt offering"]},
+ {t:"Feasts of Israel", n:"The appointed festivals (Leviticus 23).", i:["Passover","Pentecost","Tabernacles","Trumpets","Day of Atonement","Unleavened Bread"]}
+);
 </script>
 <script>/* SELAH — content pool 3: Spot the Heresy.
    Clusters: C = Christ, T = Trinity, S = Salvation, H = Humanity & creation, B = Bible & God, E = Church & last things */
@@ -2718,7 +2741,7 @@ function buildLinks(){
 }
 function gLinks(){
   intro({id:'links',title:'The Bridge',kicker:'Cross Links',line:'Sixteen names. Four hidden links.',
-   rules:'Pick four that share a link in Scripture and tap <b>Connect</b>. Each wrong guess costs a spark of light, and you only have four. Some groups are easy, some are theology deep-ends.',
+   rules:'Pick four that share a link in Scripture and tap <b>Connect</b>. Each wrong guess breaks a plank of the bridge, and you only have four. Some groups are easy, some are theology deep-ends.',
    tip:'Hint solves one whole group for you.',cta:'Cross the bridge',start:linksGame});
 }
 function linksGame(){
@@ -2726,7 +2749,7 @@ function linksGame(){
   let tiles=shuffle(groups.flatMap((a,gi)=>a.items.map(t=>({t,gi}))));
   let sel=[],mist=0,solved=[];
   show(`${head('Cross Links',{hint:true,score:true})}
-  <div class="lives" id="lives">Light <span style="display:flex;gap:6px" id="lv"></span></div>
+  <div class="bridgebar"><span class="bl">The bridge</span><span class="planks" id="lv"></span><span class="bc" id="cnt">0 / 4</span></div>
   <div id="bn" style="display:grid;gap:8px"></div>
   <div class="grid4" id="grid"></div>
   <div class="toastmsg" id="msg">Find four that belong together.</div>
@@ -2740,18 +2763,18 @@ function linksGame(){
       const b=document.createElement('button');b.className='tile'+(sel.includes(x.t)?' sel':'');b.textContent=x.t;if(first)b.style.animationDelay=(i*35)+'ms';else b.style.animation='none';
       b.onclick=()=>{sfx.tap();const k=sel.indexOf(x.t);if(k>=0)sel.splice(k,1);else if(sel.length<4)sel.push(x.t);draw();};
       g.appendChild(b)});
-    $('#con').disabled=sel.length!==4;
+    $('#con').disabled=sel.length!==4;const ct=$('#cnt');if(ct)ct.textContent=sel.length+' / 4';
   }
   function banner(gi,hinted){
     const grp=groups[gi],cls='g'+order[gi];
     const m=grp.g.n.match(/\(([^)]*\d[^)]*)\)/);
-    const d=document.createElement('div');d.className='banner '+cls;d.innerHTML=`<b>${esc(grp.g.t)}</b><span>${esc(grp.items.join(' · '))}</span><small>${esc(grp.g.n)}</small>`;
+    const d=document.createElement('div');d.className='banner '+cls;d.innerHTML=`<em class="lk">The link</em><b>${esc(grp.g.t)}</b><span>${esc(grp.items.join(' \u00b7 '))}</span><small>${esc(grp.g.n)}</small>`;
     $('#bn').appendChild(d);
   }
   function finish(win,gotN){
     const sc=win?400+(4-mist)*50:gotN*100;
     const reads=[];groups.forEach(a=>{const m=a.g.n.match(/\(([^)]*\d[^)]*)\)/);if(m)reads.push([m[1],a.g.t+' — '+m[1]])});
-    later(()=>{const bn=$('#bn');const bt=document.createElement('button');bt.className='btn';bt.style.cssText='width:100%;margin-top:14px';bt.textContent='See my result';bn.insertAdjacentElement('afterend',bt);const pm=document.createElement('div');pm.className='small';pm.style.cssText='text-align:center;margin-top:10px';pm.textContent='Take your time and read why each group connects.';bn.insertAdjacentElement('afterend',pm);$('#con').style.display='none';sheet.scrollTo({top:sheet.scrollHeight,behavior:'smooth'});bt.onclick=()=>{sfx.tap();results({id:'links',title:'The Bridge',kicker:win?'Linked!':'The bridge held… barely',score:sc,sub:win?`${4-mist} light left`:`${gotN} of 4 links found`,xp:Math.round(sc*.12),reads:reads.slice(0,3),shareName:'Cross Links',again:linksGame})}},900);
+    later(()=>{const bn=$('#bn');const bt=document.createElement('button');bt.className='btn';bt.style.cssText='width:100%;margin-top:14px';bt.textContent='See my result';bn.insertAdjacentElement('afterend',bt);const pm=document.createElement('div');pm.className='small';pm.style.cssText='text-align:center;margin-top:10px';pm.textContent='Take your time and read why each group connects.';bn.insertAdjacentElement('afterend',pm);$('#con').style.display='none';sheet.scrollTo({top:sheet.scrollHeight,behavior:'smooth'});bt.onclick=()=>{sfx.tap();results({id:'links',title:'The Bridge',kicker:win?(mist===0?'A flawless crossing':'Linked!'):'The bridge gave way',score:sc,sub:win?`${4-mist} ${4-mist===1?'plank':'planks'} left`:`${gotN} of 4 links found`,xp:Math.round(sc*.12),reads:reads.slice(0,3),shareName:'Cross Links',again:linksGame})}},900);
   }
   $('#con').onclick=()=>{
     if(sel.length!==4)return;
@@ -2761,8 +2784,8 @@ function linksGame(){
     else{
       const counts={};sel.forEach(t=>{const g=tiles.find(x=>x.t===t).gi;counts[g]=(counts[g]||0)+1});const mx=Math.max(...Object.values(counts));
       mist++;lives();sfx.bad();document.querySelectorAll('.tile.sel').forEach(b=>{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')});
-      msg(mx===3?'One away!':'Not a group. A spark of light fades.');
-      if(mist>=4){msg('The light has gone out. Here are the links:');const gotN=solved.length;[0,1,2,3].filter(x=>!solved.includes(x)).forEach(g=>banner(g));solved=[0,1,2,3];sel=[];draw();$('#con').disabled=true;finish(false,gotN)}
+      msg(mx===3?'One away!':'Not a group. A plank gives way.');
+      if(mist>=4){msg('The bridge has fallen. Here are the links:');const gotN=solved.length;[0,1,2,3].filter(x=>!solved.includes(x)).forEach(g=>banner(g));solved=[0,1,2,3];sel=[];draw();$('#con').disabled=true;finish(false,gotN)}
     }
   };
   $('#clr').onclick=()=>{sel=[];draw()};
@@ -2788,13 +2811,14 @@ function heresyGame(){
     const h=hs[r];const q=pick(h.q);
     let cand=ORTHODOX.filter(o=>o.c===h.c);if(streak<2)cand=ORTHODOX;
     let fresh=cand.filter(o=>!usedDec.has(o.q));if(fresh.length<3)fresh=ORTHODOX.filter(o=>!usedDec.has(o.q));let dec=shuffle(fresh).slice(0,3);if(dec.length<3)dec=dec.concat(shuffle(ORTHODOX).slice(0,3-dec.length));dec.forEach(d=>usedDec.add(d.q));
-    const cards=shuffle([{q,bad:true,h},...dec.map(d=>({q:d.q,ref:d.ref,bad:false}))]);
+    const SRC=['Sunday sermon','Podcast clip','Youth night','Bestselling book','Online video','Conference talk','Radio devotion','Small group','Viral post','Bible college'];const srcs=shuffle(SRC);
+    const cards=shuffle([{q,bad:true,h},...dec.map(d=>({q:d.q,ref:d.ref,bad:false}))]).map((c,i)=>(c.src=srcs[i],c));
     let live=true,left=22,hinted=false;
-    show(`${head('Round '+(r+1)+' of '+hs.length,{hint:true,score:true})}${pipHTML(hs.length,r,okList)}
+    show(`${head('Floor '+(r+1)+' of '+hs.length,{hint:true,score:true})}${pipHTML(hs.length,r,okList)}
     <div class="lives">Lives <span style="display:flex;gap:6px" id="lv">${livesHTML()}</span><span style="margin-left:auto">${streak>=2?'Streak ×'+streak:''}</span></div>
     <div class="timer" id="tm"><i id="tmi"></i></div>
     <div class="small" style="text-align:center">Which quote teaches an error?</div>
-    <div class="pulpit" id="pp">${cards.map((c,i)=>`<button class="note" data-i="${i}" style="--r:${(Math.random()*3.2-1.6).toFixed(2)}deg;animation-delay:${i*90}ms">${esc(c.q)}</button>`).join('')}</div>
+    <div class="pulpit" id="pp">${cards.map((c,i)=>`<button class="note" data-i="${i}" style="--r:${(Math.random()*3.2-1.6).toFixed(2)}deg;animation-delay:${i*90}ms"><span class="src">${esc(c.src)}</span>${esc(c.q)}</button>`).join('')}</div>
     <div id="after"></div>`);
     wireClose();theme('heresy');$('#score').textContent=score;
     const notes=[...document.querySelectorAll('.note')];
@@ -2816,14 +2840,15 @@ function heresyGame(){
       const others=shuffle(HERESIES.filter(x=>x.id!==h.id&&x.c===h.c)).slice(0,2);const more=shuffle(HERESIES.filter(x=>x.id!==h.id&&!others.includes(x))).slice(0,2-others.length);
       const names=shuffle([h.id,...others.map(o=>o.id),...more.map(o=>o.id)]);
       const A=$('#after');
-      if(ok){A.innerHTML=`<div class="card" style="animation:rise .4s both"><div class="kicker">Name the error · +50</div><div class="chipset" id="nm" style="margin-top:10px">${names.map(n=>`<button class="chipbtn" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
-        A.querySelectorAll('.chipbtn').forEach(b=>b.onclick=()=>{const good=b.dataset.n===h.id;A.querySelectorAll('.chipbtn').forEach(x=>{x.disabled=true;if(x.dataset.n===h.id)x.classList.add('good')});if(!good){b.classList.add('badc');sfx.bad()}else{score+=50;$('#score').textContent=score;floaty('+50',b);sfx.rare()}explain()})}
+      const passMode=ok&&r%2===1;const refs=shuffle([h.ref,...shuffle(HERESIES.filter(x=>x.ref!==h.ref)).slice(0,3).map(x=>x.ref)]);
+      if(ok){A.innerHTML=passMode?`<div class="card" style="animation:rise .4s both"><div class="kicker">Which passage answers it? · +50</div><div class="chipset" id="nm" style="margin-top:10px">${refs.map(n=>`<button class="chipbtn" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`:`<div class="card" style="animation:rise .4s both"><div class="kicker">Name the error · +50</div><div class="chipset" id="nm" style="margin-top:10px">${names.map(n=>`<button class="chipbtn" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
+        A.querySelectorAll('.chipbtn').forEach(b=>b.onclick=()=>{const key=passMode?h.ref:h.id;const good=b.dataset.n===key;A.querySelectorAll('.chipbtn').forEach(x=>{x.disabled=true;if(x.dataset.n===key)x.classList.add('good')});if(!good){b.classList.add('badc');sfx.bad()}else{score+=50;$('#score').textContent=score;floaty('+50',b);sfx.rare()}explain()})}
       else{A.innerHTML=`<div class="small" style="text-align:center;color:var(--rose);font-weight:700">${timeout?'Time ran out.':'That one was sound doctrine.'} Look at the stamps.</div>`;later(explain,900)}
       sheet.scrollTo({top:sheet.scrollHeight,behavior:'smooth'});
     }
     function explain(){
       met.push(h);
-      const A=$('#after');A.insertAdjacentHTML('beforeend',`<div class="explain" style="margin-top:12px"><b>${esc(h.id)}</b><span class="small">${esc(h.era)}</span><br>${esc(h.fix)}</div><div class="reads" style="margin-top:10px">${readLink(h.ref)}</div><button class="btn" id="nxt" style="margin-top:12px;width:100%">${r+1>=hs.length||lives<=0?'See results':'Next round'}</button>`);
+      const A=$('#after');A.insertAdjacentHTML('beforeend',`<div class="explain" style="margin-top:12px"><b>${esc(h.id)}</b><span class="small">${esc(h.era)}</span><br>${esc(h.fix)}</div><div class="reads" style="margin-top:10px">${readLink(h.ref)}</div><button class="btn" id="nxt" style="margin-top:12px;width:100%">${r+1>=hs.length||lives<=0?'See results':'Next floor'}</button>`);
       $('#nxt').onclick=()=>{sfx.tap();r++;round()};sheet.scrollTo({top:sheet.scrollHeight,behavior:'smooth'});
     }
   }
