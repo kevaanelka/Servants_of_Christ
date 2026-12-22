@@ -504,6 +504,16 @@ input:focus{box-shadow:none;outline:2px solid var(--gold);outline-offset:1px}
 .explain{background:var(--card2)!important;border:1.5px solid var(--rule)!important;border-left:5px solid var(--gold)!important;border-radius:8px!important;box-shadow:4px 4px 0 rgba(0,0,0,.45);padding:16px 18px;line-height:1.55}
 .explain b{color:var(--gold2)!important;font-size:20px}
 .note{background:#f1e7d0!important}
+/* v11 menu, report, tour, low graphics */
+.rptb{align-self:center;background:none;border:0;color:var(--mute);font:600 12px 'Hanken Grotesk',sans-serif;letter-spacing:.04em;text-decoration:underline;text-underline-offset:3px;padding:14px 8px 6px;cursor:pointer;margin-top:6px}
+.menul{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+textarea{width:100%;box-sizing:border-box;background:#0f1612;color:var(--text);border:1.5px solid var(--rule);border-radius:10px;padding:12px;font:14px 'Hanken Grotesk',sans-serif;resize:none;margin:8px 0 10px}
+.tdots{display:flex;justify-content:center;gap:7px;margin-top:16px}.tdots i{width:8px;height:8px;border-radius:50%;background:var(--rule)}.tdots i.on{background:var(--gold)}
+#menu{padding:6px 9px}#menu svg{width:18px;height:18px}
+body.low *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+body.low::after{display:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (max-width:400px){#hud{gap:6px}#hud .brand{font-size:15px;letter-spacing:.1em}#hud .chip{padding:5px 8px;flex-shrink:0}#rank{min-width:0;flex-shrink:1}#vRank{font-size:10.5px}#hud .brand i{display:none}}
 </style>
 </head>
 <body>
@@ -515,6 +525,7 @@ input:focus{box-shadow:none;outline:2px solid var(--gold);outline-offset:1px}
   <div class="chip" id="streak" title="Day streak"><svg viewBox="0 0 24 24" fill="#ff8a4c"><path d="M12 2c1 4-3 5-3 9a3 3 0 006 0c0-1-.4-2-1-3 3 1 5 4 5 7a7 7 0 01-14 0c0-6 6-8 7-13z"/></svg><b id="vStreak">0</b></div>
   <div class="chip" id="rank"><span id="vRank">Seeker</span><div class="bar"><i id="vBar"></i></div></div>
   <button class="chip" id="mute" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="#f4c873" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="muteIco"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+  <button class="chip" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#f4c873" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
 </div>
 
 <div id="prompt"><div><h3 id="pTitle"></h3><p id="pSub"></p></div><button class="btn go sm" id="pGo">Enter</button></div>
@@ -1912,7 +1923,7 @@ let camx=0,camy=0,wp=[],wpEnter=null,jx=0,jy=0,kx=0,ky=0;
 let onNear=function(){},onArrive=function(){};
 const lm=document.createElement('canvas'),lmx=lm.getContext('2d');
 function size(){
-  DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  DPR=window.__low?1:Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
   [cv,fxc].forEach(c=>{c.width=W*DPR;c.height=H*DPR});
   z=Math.max(.85,Math.min(1.5,Math.min(W,H)/440));
   lm.width=Math.ceil(W/4);lm.height=Math.ceil(H/4);
@@ -2101,17 +2112,17 @@ function frame(ts){
   E.forEach(([y,f,o])=>f(o));
   // fireflies, embers, leaves
   cx.save();cx.globalCompositeOperation='lighter';
-  flies.forEach(f=>{const x=f.x+Math.sin(t*.4*f.s+f.p)*40,y=f.y+Math.cos(t*.5*f.s+f.p)*24;if(x<x0||x>x1||y<y0||y>y1)return;cx.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.6*f.s+f.p));glow(x,y-18,6,f.c?'rgba(120,255,225,.9)':'rgba(255,230,140,.9)','rgba(255,220,120,0)')});
+  if(!window.__low)flies.forEach(f=>{const x=f.x+Math.sin(t*.4*f.s+f.p)*40,y=f.y+Math.cos(t*.5*f.s+f.p)*24;if(x<x0||x>x1||y<y0||y>y1)return;cx.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.6*f.s+f.p));glow(x,y-18,6,f.c?'rgba(120,255,225,.9)':'rgba(255,230,140,.9)','rgba(255,220,120,0)')});
   if(Math.random()<dt*26)embers.push({x:1050+(Math.random()-.5)*18,y:1240,vx:(Math.random()-.5)*14,vy:-30-Math.random()*50,l:1});
   embers=embers.filter(e=>(e.l-=dt*.6)>0);embers.forEach(e=>{e.x+=e.vx*dt;e.y+=e.vy*dt;cx.globalAlpha=e.l;cx.fillStyle='#ffb25a';cx.fillRect(e.x,e.y,2.2,2.2)});
   [[1050,1236,90,.5],[2050,598,70,.4],[620,1672,70,.4]].forEach(([x,y,r,a])=>{cx.globalAlpha=a;glow(x,y,r,'rgba(255,170,80,.5)','rgba(255,150,60,0)')});
   cx.restore();cx.globalAlpha=1;
-  leaves.forEach(l=>{l.y+=l.v*dt;l.x+=Math.sin(t+l.p)*10*dt;if(l.y>WY-110)l.y=520;cx.fillStyle='rgba(180,150,80,.7)';cx.save();cx.translate(l.x,l.y);cx.rotate(t+l.p);cx.fillRect(-2,-1,4,2);cx.restore()});
+  if(!window.__low)leaves.forEach(l=>{l.y+=l.v*dt;l.x+=Math.sin(t+l.p)*10*dt;if(l.y>WY-110)l.y=520;cx.fillStyle='rgba(180,150,80,.7)';cx.save();cx.translate(l.x,l.y);cx.rotate(t+l.p);cx.fillRect(-2,-1,4,2);cx.restore()});
   if(lost&&!lost.found){const d=Math.hypot(lost.x-px,lost.y-py);if(d<340){cx.save();cx.globalAlpha=Math.min(1,(340-d)/160)*(.55+.45*Math.sin(t*3));cx.font='italic 600 13px Newsreader,Georgia,serif';cx.textAlign='center';cx.fillStyle='#f1e7d0';cx.shadowColor='rgba(0,0,0,.8)';cx.shadowBlur=6;cx.fillText('baa\u2026',lost.x+8,lost.y-30-((t*14)%10));cx.restore()}}
   // labels
   PLACES.forEach(labelFor);
   // night light map + vignette
-  cx.setTransform(DPR,0,0,DPR,0,0);lights();cx.imageSmoothingEnabled=true;cx.drawImage(lm,0,0,W,H);
+  cx.setTransform(DPR,0,0,DPR,0,0);if(!window.__low){lights();cx.imageSmoothingEnabled=true;cx.drawImage(lm,0,0,W,H)}else{cx.fillStyle='rgba(6,10,12,.22)';cx.fillRect(0,0,W,H)}
   const g=cx.createRadialGradient(W/2,H*.5,Math.min(W,H)*.45,W/2,H*.5,Math.max(W,H)*.85);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(2,6,8,.55)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
   fxStep(dt);minimap();
 }
@@ -2415,7 +2426,7 @@ const clearTM=()=>{TM.forEach(id=>{clearInterval(id);clearTimeout(id)});TM=[];if
 const scr=$('#screen'),sheet=$('#sheet');
 const theme=g=>{scr.dataset.g=g||''};
 const pipHTML=(n,i,done)=>'<div class="pips">'+Array.from({length:n},(_,k)=>`<i class="${k<i?'done':k===i?'cur':''}" ${k<i?`style="background:${done&&done[k]?'#7be0a4':'#ff7b8a'}"`:''}></i>`).join('')+'</div>';
-function show(html){try{AFX.amb(false)}catch(e){}clearTM();sheet.innerHTML='<div class="col">'+html+'</div>';scr.classList.add('open');sheet.scrollTop=0;World.pause(true);$('#prompt').classList.remove('show')}
+function show(html){try{AFX.amb(false)}catch(e){}clearTM();sheet.innerHTML='<div class="col">'+html+'</div>';scr.classList.add('open');sheet.scrollTop=0;World.pause(true);{const t=(sheet.querySelector('.top h2')||{}).textContent||'';if(!/^(Report|Menu|About|Save|How)/.test(t)){const rb=document.createElement('button');rb.className='rptb';rb.textContent='Report a mistake';rb.onclick=()=>gReport(t||'a screen');const col=sheet.querySelector('.col');if(col)col.appendChild(rb)}}$('#prompt').classList.remove('show')}
 function closeScreen(){try{if(window.__started)AFX.amb(true)}catch(e){}clearTM();scr.classList.remove('open');sheet.innerHTML='';World.pause(false);hud();const n=World.near;if(n)showPrompt(n)}
 function showPrompt(id){const p=World.PLACES.find(q=>q.id===id);if(!p)return;$('#pTitle').textContent=p.name;$('#pSub').textContent=TAG[id];$('#prompt').dataset.id=id;$('#prompt').classList.add('show')}
 const BULB='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg>';
@@ -2508,6 +2519,68 @@ async function wireCheckin(){
   b.onclick=async()=>{
     if(!S.nick){const t=$('#chkt');t.innerHTML='<div class="askrow"><input id="nick2" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn sm" id="nok">OK</button></div>';$('#nok').onclick=()=>{const n=cleanNick($('#nick2').value);if(n){S.nick=n;save();b.click()}};return}
     b.disabled=true;try{await apiPost({action:'checkin',day:dkey(),name:S.nick});S.checkin=S.checkin||{};S.checkin[dkey()]=1;save();addXP(5);sfx.good();World.burst(50);b.textContent='Checked in';toast('Checked in. +5 XP');load()}catch(e){b.disabled=false;toast('Could not reach the community')}};
+}
+
+/* ---------- menu, settings, save code, tour, report, about ---------- */
+function applyLow(){document.body.classList.toggle('low',!!S.low);window.__low=!!S.low;try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+function copyText(t){try{return navigator.clipboard.writeText(t).then(()=>true,()=>false)}catch(e){return Promise.resolve(false)}}
+function gMenu(){
+  show(`${head('Menu')}
+  <div class="card" style="animation:rise .4s both"><div class="kicker">Settings</div>
+   <div class="stat"><span>Sound</span><button class="btn sm ghost" id="mSnd">${S.mute?'Off':'On'}</button></div>
+   <div class="stat"><span>Low graphics<br><small class="small">Smoother on older phones</small></span><button class="btn sm ghost" id="mLow">${S.low?'On':'Off'}</button></div>
+   <div class="stat"><span>Your name<br><small class="small">Shown on the community board</small></span></div>
+   <div class="askrow"><input id="mNick" maxlength="20" placeholder="Your name" value="${esc(S.nick||'')}" autocomplete="off"><button class="btn sm ghost" id="mNs">Save</button></div></div>
+  <div class="card"><div class="kicker">Help</div><div class="menul">
+   <button class="btn ghost" id="mTour">How to play</button><button class="btn ghost" id="mSave">Save code (back up or restore)</button><button class="btn ghost" id="mRep">Report a mistake</button><button class="btn ghost" id="mAbout">About and privacy</button></div></div>`);
+  wireClose();
+  $('#mSnd').onclick=()=>{$('#mute').click();gMenu()};
+  $('#mLow').onclick=()=>{S.low=!S.low;save();applyLow();gMenu()};
+  $('#mNs').onclick=()=>{S.nick=cleanNick($('#mNick').value);save();toast('Saved')};
+  $('#mTour').onclick=()=>{sfx.tap();gTour()};$('#mSave').onclick=()=>{sfx.tap();gSave()};
+  $('#mRep').onclick=()=>{sfx.tap();gReport('Menu')};$('#mAbout').onclick=()=>{sfx.tap();gAbout()};
+}
+function gAbout(){
+  show(`${head('About')}
+  <div class="card" style="animation:rise .4s both"><div class="kicker">Selah</div>
+   <p class="lede">Selah is a Hebrew word found in the Psalms. Many read it as \u201cpause and consider.\u201d This game was made by <b>Servants of Christ</b>, a Christian community, to help people read the Bible and understand its stories.</p>
+   <p class="small">The Bible text quoted in the game is the King James Version, which is in the public domain. The \u201cRead\u201d buttons open the passage on BibleGateway in a new tab, which is a separate website.</p></div>
+  <div class="card"><div class="kicker">Please read</div>
+   <p class="small">The stories are short retellings, not a replacement for Scripture. The Watchtower covers errors that the historic church has rejected. It is a teaching aid from a non-denominational Christian view, and it does not cover every doctrine Christians debate. The Mountain\u2019s percentages are estimates. We are still reviewing the content, so if something looks wrong, please use <b>Report a mistake</b>.</p></div>
+  <div class="card"><div class="kicker">Privacy</div>
+   <p class="small">Your progress, streak and XP stay on your own phone. If you use the community board or check in, your chosen name and score are sent to a Servants of Christ spreadsheet. Reports and suggested answers are sent the same way, with your name if you set one. There are no ads and no tracking. The game loads its fonts from Google, and the page is hosted on GitHub, so those services can see that a phone connected.</p></div>`);
+  wireClose();
+}
+function gTour(){
+  S.tour=1;save();
+  const st=[['Walk around','Drag the pad on the left to walk. You can also tap the ground to walk there.'],['Find the glowing places','Walk up to a place and press the button, or tap its icon at the bottom. The Fire holds today\u2019s verse, Stories has a Bible story, and Climb is the rare-answer mountain.'],['Come back every day','Try the Daily Climb, Daily Bridge and Daily Watchtower. Reading the passages gives you XP and hints.'],['Little secrets','A sheep is lost somewhere in the world each day. Take a quiet moment at the pond, and check in at the fire.']];
+  let i=0;
+  const draw=()=>{show(`${head('How to play')}
+   <div class="card" style="animation:rise .4s both;text-align:center"><div class="kicker">${i+1} of ${st.length}</div><div class="stt2" style="margin:8px 0">${st[i][0]}</div><p class="lede">${st[i][1]}</p><div class="tdots">${st.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>
+   <button class="btn" id="tn" style="margin-top:auto">${i<st.length-1?'Next':'Let\u2019s go'}</button>`);
+   wireClose();$('#tn').onclick=()=>{sfx.tap();if(i<st.length-1){i++;draw()}else closeScreen()}};
+  draw();
+}
+function gSave(){
+  let code='';try{code='SELAH1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}
+  show(`${head('Save code')}
+  <div class="card" style="animation:rise .4s both"><div class="kicker">Back up</div><p class="small">Your progress lives only in this browser. Copy this code and keep it somewhere safe. Paste it on a new phone to continue.</p>
+   <textarea id="sc" readonly rows="4">${esc(code)}</textarea><button class="btn sm" id="scc">Copy code</button></div>
+  <div class="card"><div class="kicker">Restore</div><p class="small">Paste a code here. This replaces the progress on this phone.</p>
+   <textarea id="sr" rows="3" placeholder="SELAH1.\u2026"></textarea><button class="btn sm ghost" id="srb">Restore</button></div>`);
+  wireClose();
+  $('#scc').onclick=async()=>{const ok=await copyText(code);if(!ok){$('#sc').select();}toast(ok?'Copied':'Select the code and copy it')};
+  $('#srb').onclick=()=>{try{const v=$('#sr').value.trim().replace(/^SELAH1\./,'');const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||typeof o!=='object'||typeof o.xp!=='number')throw 0;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o);save();toast('Restored');setTimeout(()=>location.reload(),600)}catch(e){toast('That code does not look right')}};
+}
+function gReport(ctx){
+  show(`${head('Report a mistake')}
+  <div class="card" style="animation:rise .4s both"><div class="kicker">Where: ${esc(ctx||'the game')}</div><p class="small">What looks wrong? A wrong fact, a typo, an answer that should have counted, or something that is broken.</p>
+   <textarea id="rm" rows="5" maxlength="500" placeholder="Tell us what you noticed"></textarea></div>
+  <button class="btn" id="rs" style="margin-top:auto">${API()?'Send':'Copy report'}</button>`);
+  wireClose();
+  $('#rs').onclick=async()=>{const m=$('#rm').value.trim();if(!m){toast('Write a few words first');return}
+    if(API()){try{await apiPost({action:'report',ctx:String(ctx||''),msg:m.slice(0,500),name:S.nick||''});sfx.good();toast('Thank you. We will look into it.');closeScreen()}catch(e){toast('Could not send. Try again.')}}
+    else{const ok=await copyText('Selah report (' +(ctx||'game')+'): '+m);toast(ok?'Copied. Please send it to the Servants of Christ team.':'Could not copy')}};
 }
 function gScroll(){
   const V=VERSES[vIndex()],ST=storyOfDay();
@@ -2731,7 +2804,7 @@ function climbStart(PS,daily,seed,beat){
   }
   const submit=()=>{
     if(phase!=='ask')return;const inp=$('#ans');const v=inp.value;if(!v.trim())return;const e=matchRare(P(),v);
-    if(!e){inp.value='';shakeBar();AFX.miss();note(pick(['Not on this mountain. That doesn\u2019t count, try again.','Nothing by that name. Try another.','Hmm, not in this pool. You still have your one answer.']));return}
+    if(!e){const _v=v;inp.value='';shakeBar();AFX.miss();if(API()){const old=$('#sg');if(old)old.remove();const sg=document.createElement('button');sg.id='sg';sg.className='rptb';sg.textContent='Think \u201c'+_v.slice(0,30)+'\u201d should count? Suggest it';sg.onclick=async()=>{sg.disabled=true;try{await apiPost({action:'suggest',q:P().def.q,a:_v.slice(0,60),name:S.nick||''});sg.textContent='Thanks, we will look at it'}catch(e){sg.textContent='Could not send'}};const ar=$('#bar .askrow');if(ar)ar.insertAdjacentElement('afterend',sg)}note(pick(['Not on this mountain. That doesn\u2019t count, try again.','Nothing by that name. Try another.','Hmm, not in this pool. You still have your one answer.']));return}
     lockIn(e);
   };
   const tween=(from,to,sec,cb)=>{const t0=performance.now();(function s(){if(!$('#dep'))return;const k=Math.min(1,(performance.now()-t0)/(sec*1000)),ez=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;target=from+(to-from)*ez;if(k<1)requestAnimationFrame(s);else cb&&cb()})()};
@@ -3009,18 +3082,19 @@ World.onNear(p=>{
 });
 World.onArrive(id=>{if(!scr.classList.contains('open'))GAMES[id]()});
 $('#pGo').onclick=()=>{const id=$('#prompt').dataset.id;if(id){sfx.tap();GAMES[id]()}};
+$('#menu').onclick=()=>{sfx.tap();gMenu()};applyLow();
 $('#mute').onclick=()=>{S.mute=!S.mute;AFX.mute(S.mute);save();hud();if(!S.mute)sfx.good()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&scr.classList.contains('open'))closeScreen()});
 $('#start').onclick=()=>{
   try{tone(1,.01,'sine',.0001)}catch(e){}
-  sfx.win();window.__started=1;try{AFX.amb(true)}catch(e){}$('#splash').classList.add('gone');World.burst(60,innerWidth/2,innerHeight*.3);
+  sfx.win();window.__started=1;if(!S.tour&&!window.__challenge)setTimeout(gTour,1800);try{AFX.amb(true)}catch(e){}$('#splash').classList.add('gone');World.burst(60,innerWidth/2,innerHeight*.3);
   if(window.__challenge){setTimeout(()=>{window.__challenge();window.__challenge=null},1400)}else setTimeout(()=>{if(!scr.classList.contains('open'))toast(readToday()?'Welcome back, pilgrim':'Use the stick to explore, or tap a place')},1500);
 };
 const chm=/#c=(\d+)(?:&b=(\d+))?/.exec(location.hash||'');
 if(chm)window.__challenge=()=>{const sd=+chm[1];climbStart(seededPick(RPOOL,ROUNDS,sd),false,sd,chm[2]?+chm[2]:0)};
 hud();
 World.setSheep(sheepSpot(),!!(S.sheep&&S.sheep[dkey()]));World.onFind(onSheepFound);
-window.__selah={S,gBoard,gTent,gPond,gMeadow,vIndex,gStory,gLibrary,gCodex,gScroll,gRare,gLinks,gHeresy,gCase,matchRare,RPOOL};
+window.__selah={S,gMenu,gAbout,gSave,gTour,gReport,gBoard,gTent,gPond,gMeadow,vIndex,gStory,gLibrary,gCodex,gScroll,gRare,gLinks,gHeresy,gCase,matchRare,RPOOL};
 })();
 </script>
 </body>

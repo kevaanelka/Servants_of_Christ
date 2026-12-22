@@ -9,6 +9,16 @@ function sheet_(name, header) {
   return sh;
 }
 function clean_(n) { return String(n || '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+var BAD_EXACT = ['fuck','shit','bitch','asshole','cunt','dick','pussy','porn','rape','fag','anjing','babi','bangsat','kontol','memek','ngentot','bajingan','jancok','goblok','tolol','sex','nazi'];
+var BAD_PART = ['fuck','shit','bitch','nigg','kontol','ngentot','bangsat','bajingan','memek','jancok'];
+function badName_(n) {
+  var t = String(n).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  var squashed = t.replace(/ /g, '');
+  var words = t.split(' ');
+  for (var i = 0; i < words.length; i++) if (BAD_EXACT.indexOf(words[i]) >= 0) return true;
+  for (var j = 0; j < BAD_PART.length; j++) if (squashed.indexOf(BAD_PART[j]) >= 0) return true;
+  return false;
+}
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function doGet(e) {
@@ -43,7 +53,15 @@ function doPost(e) {
   try {
     var b = JSON.parse(e.postData.contents);
     var name = clean_(b.name);
-    if (!name) return json_({ ok: false });
+    if (b.action === 'report') {
+      sheet_('reports', ['time', 'name', 'where', 'message']).appendRow([new Date(), name, String(b.ctx || '').slice(0, 80), String(b.msg || '').slice(0, 500)]);
+      return json_({ ok: true });
+    }
+    if (b.action === 'suggest') {
+      sheet_('suggestions', ['time', 'name', 'question', 'answer']).appendRow([new Date(), name, String(b.q || '').slice(0, 200), String(b.a || '').slice(0, 60)]);
+      return json_({ ok: true });
+    }
+    if (!name || badName_(name)) return json_({ ok: false });
     if (b.action === 'score') {
       var score = Math.max(0, Math.min(9000, Math.round(Number(b.score) || 0)));
       sheet_('scores', ['week', 'name', 'score', 'time']).appendRow([b.week, name, score, new Date()]);
