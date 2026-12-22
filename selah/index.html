@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a100a">
+<meta name="description" content="Selah is a Bible game by Servants of Christ. Climb the mountain, cross the bridge, spot the heresy, and read more to win.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Servants of Christ">
+<meta property="og:title" content="Selah · a Bible game by Servants of Christ">
+<meta property="og:description" content="Climb the mountain with rare Bible answers. Walk the open world. Read more, climb higher.">
+<meta property="og:image" content="https://kevaanelka.github.io/Servants_of_Christ/selah/og.png"><meta property="og:url" content="https://kevaanelka.github.io/Servants_of_Christ/selah/">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kevaanelka.github.io/Servants_of_Christ/selah/og.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Selah — The Bible Game</title>
 <meta name="description" content="Selah: play your way through Scripture. Rare answers, cross links, spot the heresy and passage detective. Read it to win it.">
 <meta property="og:title" content="Selah — The Bible Game">
@@ -519,6 +527,7 @@ input:focus{box-shadow:none;outline:2px solid var(--gold);outline-offset:1px}
   <div class="cross"></div>
   <h1>SELAH</h1>
   <div class="tag">Read it. Play it. Know it.</div>
+  <div class="tag" style="margin-top:2px;letter-spacing:.2em;font-size:11px;text-transform:uppercase;color:var(--gold2)">A game by Servants of Christ</div>
   <div class="meaning">Selah (Hebrew) &middot; pause and consider<br>The more you read, the higher you climb.</div>
   <button class="btn" id="start">Begin the journey</button>
 </div>
@@ -1848,9 +1857,11 @@ for(let i=0;i<70;i++){const side=i%4,x=side===0?30+rnd()*110:side===1?WX-140+rnd
 for(let i=0,n=0;i<3000&&n<45;i++){const x=120+rnd()*(WX-240),y=560+rnd()*(WY-700);if(free(x,y,50)){rocks.push({x,y,s:.7+rnd()*.9});n++}}
 for(let i=0,n=0;i<3000&&n<90;i++){const x=120+rnd()*(WX-240),y=540+rnd()*(WY-660);if(free(x,y,40)){bushes.push({x,y,s:.7+rnd()*.7,p:rnd()*6.28});n++}}
 PATHS.forEach(p=>{let acc=0;for(let i=0;i<p.length-1;i++){const d=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);for(let s=140;s<d-60;s+=230){const f=s/d,nx=-(p[i+1][1]-p[i][1])/d,ny=(p[i+1][0]-p[i][0])/d;const sd=(posts.length%2?1:-1)*46;posts.push({x:p[i][0]+(p[i+1][0]-p[i][0])*f+nx*sd,y:p[i][1]+(p[i+1][1]-p[i][1])*f+ny*sd,p:rnd()*6.28})}}});
+const signs=[{x:1050,y:1500}];
 const tents=[{x:462,y:1090,f:-1},{x:660,y:1095,f:1}];
+[trees,rocks,bushes,posts].forEach(a=>{for(let i=a.length-1;i>=0;i--)if(Math.abs(a[i].x-1050)<200&&a[i].y>1380&&a[i].y<1590)a.splice(i,1)});
 trees.forEach(t=>cols.push({x:t.x,y:t.y,r:11*t.s}));rocks.forEach(r=>cols.push({x:r.x,y:r.y,r:15*r.s}));
-cols.push({x:1050,y:1250,r:32},{x:620,y:1700,r:62},{x:2050,y:820,r:38},{x:1000,y:600,r:70},{x:1000,y:540,r:85},{x:560,y:1125,r:58});tents.forEach(t=>cols.push({x:t.x,y:t.y,r:34}));
+cols.push({x:1050,y:1250,r:32},{x:620,y:1700,r:62},{x:2050,y:820,r:38},{x:1000,y:600,r:70},{x:1000,y:540,r:85},{x:560,y:1125,r:58});tents.forEach(t=>cols.push({x:t.x,y:t.y,r:34}));cols.push({x:925,y:1500,r:9},{x:1175,y:1500,r:9});
 const flies=[...Array(34)].map(()=>({x:rnd()*WX,y:520+rnd()*(WY-560),p:rnd()*6.28,s:.3+rnd()*.7,c:rnd()>.6}));
 const sheep=[...Array(9)].map((_,i)=>({x:1330+(rnd()-.5)*220,y:1800+(rnd()-.5)*150,tx:0,ty:0,w:rnd()*3,f:1}));sheep.forEach(s=>{s.tx=s.x;s.ty=s.y});
 let lost=null,onFind=function(){};
@@ -1916,9 +1927,13 @@ function blocked(x,y){
   for(let i=0;i<cols.length;i++){const c=cols[i];if(Math.abs(c.x-x)<c.r+12&&Math.abs(c.y-y)<c.r+12&&Math.hypot(c.x-x,c.y-y)<c.r+12)return true}
   return false;
 }
+function push(x,y){for(let k=0;k<3;k++)for(let i=0;i<cols.length;i++){const c=cols[i],ddx=x-c.x,ddy=y-c.y,m=c.r+12.5,d=Math.hypot(ddx,ddy);if(d<m){if(d<.01)x+=m;else{x=c.x+ddx/d*m;y=c.y+ddy/d*m}}}return[x,y]}
 function step(dx,dy){
-  if(!blocked(px+dx,py))px+=dx;else if(dx&&!blocked(px+dx,py+Math.sign(dx)*5))px+=dx;
-  if(!blocked(px,py+dy))py+=dy;else if(dy&&!blocked(px+Math.sign(dy)*5,py+dy))py+=dy;
+  let p=push(px+dx,py+dy);
+  if(!blocked(p[0],p[1])){px=p[0];py=p[1];return}
+  p=push(px+dx,py);if(!blocked(p[0],p[1])){px=p[0];py=p[1]}
+  p=push(px,py+dy);if(!blocked(p[0],p[1])){px=p[0];py=p[1]}
+  if(blocked(px,py)){const ux=1050-px,uy=1350-py,l=Math.hypot(ux,uy)||1;const qx=px+ux/l*4,qy=py+uy/l*4;px=qx;py=qy}
 }
 function nearest(){let n=null,bd=135;PLACES.forEach(p=>{const d=Math.hypot(p.x-px,p.y-py);if(d<bd){bd=d;n=p.id}});return n}
 function detect(){const n=nearest();if(n!==near){near=n;onNear(n?PLACES.find(p=>p.id===n):null);document.body.classList.toggle('near',!!n);if(n)actLabel(PLACES.find(p=>p.id===n))}}
@@ -1937,6 +1952,14 @@ function drawTree(tr){
 }
 function drawRock(r){cx.save();cx.translate(r.x,r.y);cx.scale(r.s,r.s);cx.save();cx.scale(1,.4);shadow(22,16,.3);cx.restore();cx.fillStyle=PAL.rockD;cx.beginPath();cx.moveTo(-18,0);cx.lineTo(-13,-15);cx.lineTo(2,-21);cx.lineTo(16,-12);cx.lineTo(19,0);cx.closePath();cx.fill();cx.fillStyle=PAL.rock;cx.beginPath();cx.moveTo(-13,-15);cx.lineTo(2,-21);cx.lineTo(4,-8);cx.lineTo(-10,-5);cx.closePath();cx.fill();cx.restore()}
 function drawBush(b){const s=Math.sin(t*1.3+b.p)*1.2;cx.save();cx.translate(b.x,b.y);cx.scale(b.s,b.s);[[-9,-8,10,'#1f4a2f'],[8,-9,9,'#285c3a'],[0,-14,10,'#2f6a43']].forEach(([x,y,r,c])=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(x+s,y,r,r*.8,0,0,6.28);cx.fill()});cx.restore()}
+function drawSign(sg){cx.save();cx.translate(sg.x,sg.y);
+  cx.save();cx.scale(1,.3);cx.translate(0,0);shadow(150,30,.3);cx.restore();
+  cx.fillStyle=PAL.wood;cx.fillRect(-129,-86,10,86);cx.fillRect(119,-86,10,86);
+  cx.fillStyle='#1b140c';cx.fillRect(-148,-150,296,74);cx.fillStyle='#caa35a';cx.fillRect(-144,-146,288,66);
+  cx.fillStyle='#e9cf8f';cx.fillRect(-144,-146,288,5);cx.fillStyle='#8a6a34';cx.fillRect(-144,-86,288,6);
+  cx.textAlign='center';cx.fillStyle='#2a1c0a';cx.font='700 26px Georgia,serif';cx.fillText('SERVANTS OF CHRIST',0,-116);
+  cx.font='600 14px Georgia,serif';cx.fillStyle='#4a3314';cx.fillText('Selah \u00b7 a Bible game for our community',0,-94);
+  cx.restore()}
 function drawPost(p){cx.save();cx.translate(p.x,p.y);cx.fillStyle=PAL.wood;cx.fillRect(-2,-34,4,34);cx.fillStyle='#caa35a';cx.fillRect(-5,-44,10,10);const f=.8+.2*Math.sin(t*5+p.p);cx.fillStyle='rgba(255,226,150,'+f+')';cx.fillRect(-3,-42,6,6);cx.restore()}
 function drawTent(tn){cx.save();cx.translate(tn.x,tn.y);cx.scale(tn.f,1);cx.save();cx.scale(1,.35);shadow(46,34,.3);cx.restore();cx.fillStyle='#8b6f4a';cx.beginPath();cx.moveTo(-34,0);cx.lineTo(0,-52);cx.lineTo(34,0);cx.closePath();cx.fill();cx.fillStyle='#a8895c';cx.beginPath();cx.moveTo(0,-52);cx.lineTo(34,0);cx.lineTo(8,0);cx.closePath();cx.fill();cx.fillStyle='#2a1e14';cx.beginPath();cx.moveTo(-9,0);cx.lineTo(0,-24);cx.lineTo(9,0);cx.closePath();cx.fill();cx.restore()}
 function drawSheep(s){cx.save();cx.translate(s.x,s.y);cx.scale(s.f,1);cx.save();cx.scale(1,.35);shadow(15,12,.3);cx.restore();const b=Math.abs(Math.sin(s.w*6))*(s.mv?1.5:0);cx.fillStyle='#3a3228';cx.fillRect(-7,-6,2.5,6);cx.fillRect(4,-6,2.5,6);cx.fillStyle='#ece6d4';[[-6,-11-b,7],[0,-13-b,8],[6,-11-b,7],[0,-9-b,7]].forEach(([x,y,r])=>{cx.beginPath();cx.arc(x,y,r,0,6.28);cx.fill()});cx.fillStyle='#3a3228';cx.beginPath();cx.ellipse(10,-12-b,4.5,4,0,0,6.28);cx.fill();cx.restore()}
@@ -2028,7 +2051,7 @@ function labelFor(p){
 const view=()=>({w:W/z,h:H/z});
 function lights(){
   const L=[[1050,1250,300,1+.06*Math.sin(t*11)],[px+(face==='s'?dirx*15:13),py-24,150,1],[2050,598,230,1],[620,1672,230,1],[1650,1250,200,.9],[1000,600,190,.8],[560,1120,120,.8]];
-  posts.forEach(p=>L.push([p.x,p.y-38,105,.9]));
+  posts.forEach(p=>L.push([p.x,p.y-38,105,.9]));signs.forEach(p=>L.push([p.x,p.y-100,190,.8]));
   const v=view();lmx.globalCompositeOperation='source-over';lmx.clearRect(0,0,lm.width,lm.height);lmx.fillStyle='rgba(6,14,20,.38)';lmx.fillRect(0,0,lm.width,lm.height);lmx.globalCompositeOperation='destination-out';
   const k=lm.width/v.w;
   L.forEach(([x,y,r,a])=>{const sx=(x-camx)*k,sy=(y-camy)*k,rr=r*k;if(sx<-rr||sx>lm.width+rr||sy<-rr||sy>lm.height+rr)return;const g=lmx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,'rgba(0,0,0,'+Math.min(1,.95*a)+')');g.addColorStop(1,'rgba(0,0,0,0)');lmx.fillStyle=g;lmx.beginPath();lmx.arc(sx,sy,rr,0,6.28);lmx.fill()});
@@ -2065,7 +2088,7 @@ function frame(ts){
   // y-sorted entities
   const E=[],m=140,x0=camx-m,x1=camx+v.w+m,y0=camy-60,y1=camy+v.h+330;
   const add=(o,y,f)=>{if(o.x>x0&&o.x<x1&&y>y0&&y<y1)E.push([y,f,o])};
-  trees.forEach(o=>add(o,o.y,drawTree));rocks.forEach(o=>add(o,o.y,drawRock));bushes.forEach(o=>add(o,o.y,drawBush));posts.forEach(o=>add(o,o.y,drawPost));tents.forEach(o=>add(o,o.y,drawTent));sheep.forEach(o=>add(o,o.y,drawSheep));if(lost&&!lost.found)add(lost,lost.y,drawSheep);
+  trees.forEach(o=>add(o,o.y,drawTree));rocks.forEach(o=>add(o,o.y,drawRock));bushes.forEach(o=>add(o,o.y,drawBush));posts.forEach(o=>add(o,o.y,drawPost));signs.forEach(o=>add(o,o.y,drawSign));tents.forEach(o=>add(o,o.y,drawTent));sheep.forEach(o=>add(o,o.y,drawSheep));if(lost&&!lost.found)add(lost,lost.y,drawSheep);
   PLACES.forEach(p=>{if(p.id==='links'||!ART[p.id])return;add(p,p.y,o=>{cx.save();cx.translate(o.x,o.y);ART[o.id]();if(near===o.id){const k=(t*1.2)%1;cx.strokeStyle='rgba(244,200,115,'+(1-k)+')';cx.lineWidth=3;cx.beginPath();cx.ellipse(0,6,46+k*60,14+k*18,0,0,6.28);cx.stroke()}cx.restore()})});
   add({x:px,y:py},py,pilgrim);
   E.sort((a,b)=>a[0]-b[0]);
@@ -2321,6 +2344,7 @@ function start(cv,get){
 return{start,SUMMIT};
 })();
 </script>
+<script src="config.js"></script>
 <script>/* SELAH — game logic: state, hub, four mini-games */
 (function(){
 'use strict';
@@ -2337,6 +2361,10 @@ let S={xp:0,hints:3,days:{},read:{},seen:{},best:{},plays:0,mute:false};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const dkey=(d)=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const seedRand=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const withSeed=(seed,fn)=>{const o=Math.random;Math.random=seedRand(seed);try{return fn()}finally{Math.random=o}};
+const weekKey=()=>Math.floor((dayIndex()+3)/7);
+const API=()=>(window.SELAH_API||'').trim();
 const dayIndex=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
 const readToday=()=>!!S.days[dkey()];
 function streak(){let n=0,d=new Date();if(!S.days[dkey(d)])d.setDate(d.getDate()-1);while(S.days[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
@@ -2408,8 +2436,8 @@ function intro(o){
   show(`${head(o.title)}
   <div class="card" style="animation:rise .5s both"><div class="kicker">${esc(o.kicker)}</div><h3 class="big">${esc(o.line)}</h3><details class="how" ${best?'':'open'}><summary>How to play</summary><p class="small" style="margin:10px 0 0">${o.rules}</p></details>${best?`<p class="small" style="margin:12px 0 0">Your best: <b style="color:var(--gold2)">${best}</b></p>`:''}</div>
   <div class="small" style="text-align:center">${o.tip||''}</div>
-  <button class="btn" id="go" style="margin-top:auto;font-size:18px;padding:15px">${o.cta||'Play'}</button>`);
-  wireClose();$('#go').onclick=()=>{sfx.good();o.start()};
+  <button class="btn" id="go" style="margin-top:auto;font-size:18px;padding:15px">${o.cta||'Play'}</button>${o.alt?`<button class="btn ghost" id="alt">${o.alt.label}</button>`:''}`);
+  wireClose();$('#go').onclick=()=>{sfx.good();o.start()};if(o.alt)$('#alt').onclick=()=>{sfx.tap();o.alt.start()};
 }
 function results(o){
   const mult=readToday()?1.25:1,xp=Math.round(o.xp*mult);
@@ -2442,6 +2470,41 @@ const STORY_ORDER=seededPick(STORIES,STORIES.length,20261);
 const storyOfDay=()=>STORY_ORDER[dayIndex()%STORY_ORDER.length];
 function vIndex(){return dayIndex()%VERSES.length}
 function clozeOK(V,txt){const n=norm(txt);if(!n)return false;const al=[V.a,...(V.alt||[])].map(norm);return al.some(a=>a===n||(a.length>=6&&lev(a,n)<=1))}
+
+/* ---------- community board (optional backend) ---------- */
+const cleanNick=v=>String(v||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+async function apiGet(q){const r=await fetch(API()+'?'+new URLSearchParams(q).toString());return r.json()}
+async function apiPost(b){const r=await fetch(API(),{method:'POST',body:JSON.stringify(b)});return r.json()}
+function postCard(){return `<div class="card" id="postc"><div class="kicker">Community board \u00b7 this week</div><div class="small" style="margin:6px 0 10px">Post today\u2019s climb to the Servants of Christ board.</div><div class="askrow"><input id="nick" maxlength="20" placeholder="Your name" value="${esc(S.nick||'')}" autocomplete="off"><button class="btn sm" id="postb">Post</button></div></div>`}
+function wirePost(score){
+  const b=$('#postb');if(!b)return;
+  b.onclick=async()=>{const n=cleanNick($('#nick').value);if(!n){toast('Add your name first');return}S.nick=n;save();b.disabled=true;b.textContent='Posting\u2026';
+    try{await apiPost({action:'score',week:weekKey(),name:n,score:Math.round(score)});sfx.good();gBoard()}catch(e){b.disabled=false;b.textContent='Try again';toast('Could not reach the board')}}}
+async function gBoard(){
+  const left=7-((dayIndex()+3)%7);
+  show(`${head('Community Board')}
+  <div class="card" style="animation:rise .5s both"><div class="kicker">Servants of Christ \u00b7 this week\u2019s highest Daily Climb</div><div id="bd" class="small" style="margin-top:10px">Loading\u2026</div></div>
+  <div class="small" style="text-align:center">The week resets in ${left} ${left===1?'day':'days'}. Only the Daily Climb counts, so everyone climbs the same questions.</div>
+  <div class="card"><div class="kicker">Your name on the board</div><div class="askrow" style="margin-top:8px"><input id="nick" maxlength="20" placeholder="Your name" value="${esc(S.nick||'')}" autocomplete="off"><button class="btn sm ghost" id="nsave">Save</button></div></div>`);
+  wireClose();$('#nsave').onclick=()=>{S.nick=cleanNick($('#nick').value);save();toast('Saved')};
+  try{
+    const d=await apiGet({action:'board',week:weekKey()});const me=(S.nick||'').toLowerCase();
+    const rows=(d.board||[]).slice(0,20).map((r,i)=>`<div class="stat ${String(r.name).toLowerCase()===me?'me':''}"><span><b style="color:var(--gold2)">${i+1}</b>&nbsp;&nbsp;${esc(r.name)}</span><b>${fm(r.score)} m</b></div>`).join('');
+    const el=$('#bd');if(el)el.innerHTML=rows||'No climbs posted yet this week. Be the first.';
+  }catch(e){const el=$('#bd');if(el)el.textContent='The board is resting. Try again in a moment.'}
+}
+function checkinCard(){
+  if(!API())return '';
+  return `<div class="card" id="chkc"><div class="kicker">Community check-in</div><div class="small" id="chkt" style="margin:6px 0 10px">Let the community know you were here today.</div><div class="row"><button class="btn sm" id="chk">${S.checkin&&S.checkin[dkey()]?'Checked in':'I\u2019m here today'}</button><button class="btn sm ghost" id="brd">Board</button></div></div>`}
+async function wireCheckin(){
+  const b=$('#chk');if(!b)return;$('#brd').onclick=()=>{sfx.tap();gBoard()};
+  const load=async()=>{try{const d=await apiGet({action:'checkins',day:dkey()});const t=$('#chkt');if(t)t.innerHTML=`<b style="color:var(--gold2)">${d.count||0}</b> ${d.count===1?'pilgrim has':'pilgrims have'} checked in today${d.names&&d.names.length?': '+d.names.slice(0,10).map(esc).join(', '):''}.`}catch(e){}};
+  load();
+  if(S.checkin&&S.checkin[dkey()]){b.disabled=true;return}
+  b.onclick=async()=>{
+    if(!S.nick){const t=$('#chkt');t.innerHTML='<div class="askrow"><input id="nick2" maxlength="20" placeholder="Your name" autocomplete="off"><button class="btn sm" id="nok">OK</button></div>';$('#nok').onclick=()=>{const n=cleanNick($('#nick2').value);if(n){S.nick=n;save();b.click()}};return}
+    b.disabled=true;try{await apiPost({action:'checkin',day:dkey(),name:S.nick});S.checkin=S.checkin||{};S.checkin[dkey()]=1;save();addXP(5);sfx.good();World.burst(50);b.textContent='Checked in';toast('Checked in. +5 XP');load()}catch(e){b.disabled=false;toast('Could not reach the community')}};
+}
 function gScroll(){
   const V=VERSES[vIndex()],ST=storyOfDay();
   S.verseDone=S.verseDone||{};S.stories=S.stories||{};
@@ -2461,6 +2524,7 @@ function gScroll(){
   <div class="scroll" style="animation:rise .6s both"><div class="kicker" style="color:#8a5c14">Verse of the day · fill in the blank</div><div class="small" style="color:#6b5530;margin:4px 0 10px">${esc(V.c)}</div><p class="vq">\u201c${vt}\u201d</p><div class="ref">${esc(V.r)} · KJV</div>
    ${vd?`<div class="vdone">\u2713 Solved today. Come back tomorrow for a new verse.</div>`:`<div class="chips" id="chips">${opts.map(o=>`<button class="chip2" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="askrow" style="margin-top:10px"><input id="vin" class="vin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="or type the missing word"><button class="btn" id="vgo">Check</button></div><div class="small" id="vmsg" style="color:#6b5530;margin-top:8px">Read the verse, then pick or type the word that fits. <b>+25 XP, +2 hints</b>, and it keeps your streak.</div>`}
   </div>
+  ${checkinCard()}
   <div class="week">${week.join('')}</div><div class="small" style="text-align:center;margin-top:-6px">${st?`${st}-day streak`:'Start a streak: solve today\u2019s verse'} · A solved verse gives a ×1.25 XP bonus in every game.</div>
   <div class="card">${readLink(V.r,'Read the whole passage: '+V.r)}</div>
   <div class="card"><div class="kicker">Your journey</div>
@@ -2470,7 +2534,7 @@ function gScroll(){
    <div class="stat"><span>Passages opened</span><b>${nRead}</b></div>
    <div class="stat"><span>Hints in your pack</span><b>${S.hints}</b></div>
    <div class="stat"><span>Games played</span><b>${S.plays}</b></div></div>`);
-  wireClose();
+  wireClose();wireCheckin();
   const dg=$('#dcgo');if(dg)dg.onclick=()=>{sfx.tap();gRare()};const tg=$('#tentgo');if(tg)tg.onclick=()=>{sfx.tap();gTent()};
   if(vd)return;
   let tries=0;
@@ -2702,7 +2766,8 @@ function climbStart(PS,daily,seed,beat){
     const top=log.slice().sort((a,b)=>b.d-a.d)[0];
     results({id:'rare',title:'The Mountain',kicker:CLIMBRANK(total/1.4),score:Math.round(total),unit:' m',sub:`Highest climb: ${top?top.a:'none'} at ${fm(top?top.d:0)} m`,xp:Math.round(total/22)+10,
      reads:reads.slice(0,4),shareName:'the Mountain',shareUrl:seed!=null?location.href.split('#')[0]+'#c='+seed+'&b='+Math.round(total):null,shareText:`Selah ${daily?'Daily Climb '+dkey():'Random Climb'}\n${log.map(l=>!l.e?'\u2b1b':l.e.pts>=10?'\ud83d\udfe8':l.e.pts>=6?'\ud83d\udfea':l.e.pts>=3?'\ud83d\udfe6':'\u2b1c').join('')}\n\u26f0\ufe0f ${fm(total)} m of 9,000${S.dstreak&&daily?' \ud83d\udd25'+S.dstreak.n:''}\n${seed!=null?'Same seven questions, can you beat me?':'Seven questions, one answer each. Can you climb higher?'}`,again:gRare,
-     extra:`${beat?`<div class="card"><div class="kicker">Friend\u2019s challenge</div><b style="font-size:20px;color:${total>beat?'#7be0a4':'var(--rose)'}">${total>beat?'You beat':total===beat?'You tied':'You fell short of'} ${fm(beat)} m</b></div>`:''}<div class="card"><div class="kicker">Your ${N} climbs</div>${log.map(l=>`<div class="stat"><span style="max-width:62%">${esc(l.a)}</span><b>${"+"+fm(l.d)} m</b></div>`).join('')}</div><div class="card"><div class="kicker">Where the rarer answers were hiding</div>${log.map(l=>{const rf=rareFor(l);return `<div class="rv"><b>${esc(l.P.def.q)}</b><div class="small">Higher answers: <span style="color:var(--gold2)">${rf.map(x=>esc(x.disp)).join(', ')||'none, you found the highest'}</span></div><div class="small">Read: ${(l.P.where||[]).slice(0,3).map(rf2=>`<a class="clk" data-ref="${esc(rf2)}" href="${bgUrl(rf2)}" target="_blank" rel="noopener">${esc(rf2)}</a>`).join(' · ')}</div></div>`}).join('')}</div>`});
+     extra:`${daily&&API()?postCard():''}${beat?`<div class="card"><div class="kicker">Friend\u2019s challenge</div><b style="font-size:20px;color:${total>beat?'#7be0a4':'var(--rose)'}">${total>beat?'You beat':total===beat?'You tied':'You fell short of'} ${fm(beat)} m</b></div>`:''}<div class="card"><div class="kicker">Your ${N} climbs</div>${log.map(l=>`<div class="stat"><span style="max-width:62%">${esc(l.a)}</span><b>${"+"+fm(l.d)} m</b></div>`).join('')}</div><div class="card"><div class="kicker">Where the rarer answers were hiding</div>${log.map(l=>{const rf=rareFor(l);return `<div class="rv"><b>${esc(l.P.def.q)}</b><div class="small">Higher answers: <span style="color:var(--gold2)">${rf.map(x=>esc(x.disp)).join(', ')||'none, you found the highest'}</span></div><div class="small">Read: ${(l.P.where||[]).slice(0,3).map(rf2=>`<a class="clk" data-ref="${esc(rf2)}" href="${bgUrl(rf2)}" target="_blank" rel="noopener">${esc(rf2)}</a>`).join(' · ')}</div></div>`}).join('')}</div>`});
+    if(daily&&API())wirePost(total);
   }
   startRound();
 }
@@ -2727,28 +2792,32 @@ function gCodex(){
 /* ======================================================
    3. THE BRIDGE — cross links
    ====================================================== */
-function buildLinks(){
+function buildLinks(daily){
   for(let tries=0;tries<300;tries++){
-    const rc=recent('links'),pool=tries<150?LINKS.filter(g=>!rc.includes(g.t)):LINKS;
+    const rc=daily?[]:recent('links'),pool=tries<150?LINKS.filter(g=>!rc.includes(g.t)):LINKS;
     const gs=shuffle(pool).slice(0,4);if(gs.length<4)continue;
     const groups=gs.map(g=>({g,items:shuffle(g.i).slice(0,4)}));
     const lc=s=>s.toLowerCase();
     let ok=true;
     groups.forEach((a,x)=>a.items.forEach(it=>groups.forEach((b,y)=>{if(x!==y&&b.g.i.some(z=>lc(z)===lc(it)))ok=false})));
-    if(ok&&new Set(groups.flatMap(a=>a.items.map(lc))).size===16){groups.forEach(a=>remember('links',a.g.t,16));return groups}
+    if(ok&&new Set(groups.flatMap(a=>a.items.map(lc))).size===16){if(!daily)groups.forEach(a=>remember('links',a.g.t,16));return groups}
   }
   return shuffle(LINKS).slice(0,4).map(g=>({g,items:g.i.slice(0,4)}));
 }
+const dailyDone=k=>!!(S.dailyG&&S.dailyG[k]&&S.dailyG[k].k===dkey());
+const dailyTip=k=>dailyDone(k)?`Today\u2019s result: ${S.dailyG[k].score} pts<br>${S.dailyG[k].grid}`:'';
 function gLinks(){
   intro({id:'links',title:'The Bridge',kicker:'Cross Links',line:'Sixteen names. Four hidden links.',
    rules:'Pick four that share a link in Scripture and tap <b>Connect</b>. Each wrong guess breaks a plank of the bridge, and you only have four. Some groups are easy, some are theology deep-ends.',
-   tip:'Hint solves one whole group for you.',cta:'Cross the bridge',start:linksGame});
+   tip:dailyTip('links')||'Hint solves one whole group for you.',cta:dailyDone('links')?'Cross a random bridge':'Today\u2019s Bridge',start:()=>linksGame(!dailyDone('links')),
+   alt:dailyDone('links')?null:{label:'Random bridge',start:()=>linksGame(false)}});
 }
-function linksGame(){
-  const groups=buildLinks();const order=shuffle([0,1,2,3]);
-  let tiles=shuffle(groups.flatMap((a,gi)=>a.items.map(t=>({t,gi}))));
-  let sel=[],mist=0,solved=[];
-  show(`${head('Cross Links',{hint:true,score:true})}
+function linksGame(daily){
+  let groups,order,tiles;
+  const mk=()=>{groups=buildLinks(daily);order=shuffle([0,1,2,3]);tiles=shuffle(groups.flatMap((a,gi)=>a.items.map(t=>({t,gi}))))};
+  if(daily)withSeed(dayIndex()*104729+7,mk);else mk();
+  let sel=[],mist=0,solved=[];const grid=[];const SQ=['\ud83d\udfe8','\ud83d\udfe9','\ud83d\udfe6','\ud83d\udfea'];
+  show(`${head(daily?'Daily Bridge':'Cross Links',{hint:true,score:true})}
   <div class="bridgebar"><span class="bl">The bridge</span><span class="planks" id="lv"></span><span class="bc" id="cnt">0 / 4</span></div>
   <div id="bn" style="display:grid;gap:8px"></div>
   <div class="grid4" id="grid"></div>
@@ -2774,11 +2843,12 @@ function linksGame(){
   function finish(win,gotN){
     const sc=win?400+(4-mist)*50:gotN*100;
     const reads=[];groups.forEach(a=>{const m=a.g.n.match(/\(([^)]*\d[^)]*)\)/);if(m)reads.push([m[1],a.g.t+' — '+m[1]])});
-    later(()=>{const bn=$('#bn');const bt=document.createElement('button');bt.className='btn';bt.style.cssText='width:100%;margin-top:14px';bt.textContent='See my result';bn.insertAdjacentElement('afterend',bt);const pm=document.createElement('div');pm.className='small';pm.style.cssText='text-align:center;margin-top:10px';pm.textContent='Take your time and read why each group connects.';bn.insertAdjacentElement('afterend',pm);$('#con').style.display='none';sheet.scrollTo({top:sheet.scrollHeight,behavior:'smooth'});bt.onclick=()=>{sfx.tap();results({id:'links',title:'The Bridge',kicker:win?(mist===0?'A flawless crossing':'Linked!'):'The bridge gave way',score:sc,sub:win?`${4-mist} ${4-mist===1?'plank':'planks'} left`:`${gotN} of 4 links found`,xp:Math.round(sc*.12),reads:reads.slice(0,3),shareName:'Cross Links',again:linksGame})}},900);
+    const gridTxt=grid.join('\n');if(daily){S.dailyG=S.dailyG||{};S.dailyG.links={k:dkey(),score:sc,grid:grid.join(' ')};save()}
+    later(()=>{const bn=$('#bn');const bt=document.createElement('button');bt.className='btn';bt.style.cssText='width:100%;margin-top:14px';bt.textContent='See my result';bn.insertAdjacentElement('afterend',bt);const pm=document.createElement('div');pm.className='small';pm.style.cssText='text-align:center;margin-top:10px';pm.textContent='Take your time and read why each group connects.';bn.insertAdjacentElement('afterend',pm);$('#con').style.display='none';sheet.scrollTo({top:sheet.scrollHeight,behavior:'smooth'});bt.onclick=()=>{sfx.tap();results({id:'links',title:'The Bridge',kicker:win?(mist===0?'A flawless crossing':'Linked!'):'The bridge gave way',score:sc,sub:win?`${4-mist} ${4-mist===1?'plank':'planks'} left`:`${gotN} of 4 links found`,xp:Math.round(sc*.12),reads:reads.slice(0,3),shareName:'Cross Links',shareText:daily?`Selah Daily Bridge ${dkey()}\n${gridTxt}\n${win?'Crossed':'The bridge fell'} \u00b7 ${sc} pts`:undefined,again:()=>linksGame(false)})}},900);
   }
   $('#con').onclick=()=>{
     if(sel.length!==4)return;
-    const gi=tiles.find(x=>x.t===sel[0]).gi;const all=sel.every(t=>tiles.find(x=>x.t===t).gi===gi);
+    grid.push(sel.map(t=>SQ[order[tiles.find(x=>x.t===t).gi]]).join(''));const gi=tiles.find(x=>x.t===sel[0]).gi;const all=sel.every(t=>tiles.find(x=>x.t===t).gi===gi);
     if(all){solved.push(gi);sel=[];sfx.rare();World.burst(40);banner(gi);msg(solved.length<4?'Linked! Keep going.':'All four links found!');draw();
       if(solved.length===4)finish(true);else if(solved.length===3){const r=[0,1,2,3].find(x=>!solved.includes(x));later(()=>{solved.push(r);banner(r);draw();finish(true)},700)}}
     else{
@@ -2800,21 +2870,22 @@ function linksGame(){
 function gHeresy(){
   intro({id:'heresy',title:'The Watchtower',kicker:'Spot the Heresy',line:'Four preachers. One of them is wrong.',
    rules:'Eight rounds. Each round shows four short quotes from sermons. Exactly one teaches an error the church has rejected. Tap it. Name the error for a bonus, then read why it fails. Three lives.',
-   tip:'Hint fades out one sound quote.',cta:'Climb the tower',start:heresyGame});
+   tip:dailyTip('heresy')||'Hint fades out one sound quote.',cta:dailyDone('heresy')?'Climb a random tower':'Today\u2019s Watchtower',start:()=>heresyGame(!dailyDone('heresy')),
+   alt:dailyDone('heresy')?null:{label:'Random tower',start:()=>heresyGame(false)}});
 }
-function heresyGame(){
-  const rc=recent('heresy');let hs=shuffle(HERESIES.filter(h=>!rc.includes(h.id)));if(hs.length<8)hs=shuffle(HERESIES);hs=hs.slice(0,8);hs.forEach(h=>remember('heresy',h.id,10));
+function heresyGame(daily){
+  let hs;if(daily)hs=withSeed(dayIndex()*977+11,()=>shuffle(HERESIES).slice(0,8));else{const rc=recent('heresy');hs=shuffle(HERESIES.filter(h=>!rc.includes(h.id)));if(hs.length<8)hs=shuffle(HERESIES);hs=hs.slice(0,8);hs.forEach(h=>remember('heresy',h.id,10))}
   let r=0,score=0,lives=3,streak=0;const met=[],okList=[],usedDec=new Set();
   const livesHTML=()=>[0,1,2].map(i=>`<i class="${i<lives?'':'off'}"></i>`).join('');
   function round(){
     if(r>=hs.length||lives<=0)return end();
-    const h=hs[r];const q=pick(h.q);
+    const h=hs[r];const _mr=Math.random;if(daily)Math.random=seedRand(dayIndex()*977+r*31+5);const q=pick(h.q);
     let cand=ORTHODOX.filter(o=>o.c===h.c);if(streak<2)cand=ORTHODOX;
     let fresh=cand.filter(o=>!usedDec.has(o.q));if(fresh.length<3)fresh=ORTHODOX.filter(o=>!usedDec.has(o.q));let dec=shuffle(fresh).slice(0,3);if(dec.length<3)dec=dec.concat(shuffle(ORTHODOX).slice(0,3-dec.length));dec.forEach(d=>usedDec.add(d.q));
     const SRC=['Sunday sermon','Podcast clip','Youth night','Bestselling book','Online video','Conference talk','Radio devotion','Small group','Viral post','Bible college'];const srcs=shuffle(SRC);
-    const cards=shuffle([{q,bad:true,h},...dec.map(d=>({q:d.q,ref:d.ref,bad:false}))]).map((c,i)=>(c.src=srcs[i],c));
+    const cards=shuffle([{q,bad:true,h},...dec.map(d=>({q:d.q,ref:d.ref,bad:false}))]).map((c,i)=>(c.src=srcs[i],c));Math.random=_mr;
     let live=true,left=22,hinted=false;
-    show(`${head('Floor '+(r+1)+' of '+hs.length,{hint:true,score:true})}${pipHTML(hs.length,r,okList)}
+    show(`${head((daily?'Daily \u00b7 ':'')+'Floor '+(r+1)+' of '+hs.length,{hint:true,score:true})}${pipHTML(hs.length,r,okList)}
     <div class="lives">Lives <span style="display:flex;gap:6px" id="lv">${livesHTML()}</span><span style="margin-left:auto">${streak>=2?'Streak ×'+streak:''}</span></div>
     <div class="timer" id="tm"><i id="tmi"></i></div>
     <div class="small" style="text-align:center">Which quote teaches an error?</div>
@@ -2853,8 +2924,9 @@ function heresyGame(){
     }
   }
   function end(){
-    results({id:'heresy',title:'The Watchtower',kicker:lives>0?'The tower is secure':'The watch is over',score,sub:`${met.length} errors studied · ${lives} ${lives===1?'life':'lives'} left`,xp:Math.round(score*.07),
-     reads:met.slice(0,4).map(h=>[h.ref,h.id+' — '+h.ref]),shareName:'Spot the Heresy',again:gHeresy});
+    const gridTxt=hs.map((_,i)=>okList[i]===true?'\u2705':'\u274c').join('');if(daily){S.dailyG=S.dailyG||{};S.dailyG.heresy={k:dkey(),score,grid:gridTxt};save()}
+    results({id:'heresy',shareText:daily?`Selah Daily Watchtower ${dkey()}\n${gridTxt}\n${score} pts`:undefined,title:'The Watchtower',kicker:lives>0?'The tower is secure':'The watch is over',score,sub:`${met.length} errors studied · ${lives} ${lives===1?'life':'lives'} left`,xp:Math.round(score*.07),
+     reads:met.slice(0,4).map(h=>[h.ref,h.id+' — '+h.ref]),shareName:'Spot the Heresy',again:()=>heresyGame(false)});
   }
   round();
 }
@@ -2944,7 +3016,7 @@ const chm=/#c=(\d+)(?:&b=(\d+))?/.exec(location.hash||'');
 if(chm)window.__challenge=()=>{const sd=+chm[1];climbStart(seededPick(RPOOL,ROUNDS,sd),false,sd,chm[2]?+chm[2]:0)};
 hud();
 World.setSheep(sheepSpot(),!!(S.sheep&&S.sheep[dkey()]));World.onFind(onSheepFound);
-window.__selah={S,gTent,gPond,gMeadow,vIndex,gStory,gLibrary,gCodex,gScroll,gRare,gLinks,gHeresy,gCase,matchRare,RPOOL};
+window.__selah={S,gBoard,gTent,gPond,gMeadow,vIndex,gStory,gLibrary,gCodex,gScroll,gRare,gLinks,gHeresy,gCase,matchRare,RPOOL};
 })();
 </script>
 </body>
