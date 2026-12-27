@@ -2733,7 +2733,7 @@ const head=(title,opts)=>{opts=opts||{};return `<div class="top"><h2>${esc(title
 function wireClose(){const c=$('#close');if(c)c.onclick=()=>{sfx.tap();closeScreen()}}
 function useHint(){if(S.hints<=0){toast('No hints left — read today\u2019s scroll to earn more');return false}S.hints--;save();const n=$('#hintN');if(n)n.textContent=S.hints;return true}
 
-const bgUrl=ref=>'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version=NLT';
+const bgUrl=ref=>(window.I18N&&I18N.lang==='id')?'https://alkitab.sabda.org/passage.php?passage='+encodeURIComponent(I18N.tr(ref)):'https://www.biblegateway.com/passage/?search='+encodeURIComponent(ref)+'&version=NLT';
 function readLink(ref,label){return `<a class="read ${S.read[ref]?'done':''}" href="${bgUrl(ref)}" target="_blank" rel="noopener" data-ref="${esc(ref)}">${BOOK}<span style="margin:0;color:inherit;font-size:14px;letter-spacing:0;font-weight:600">${esc(label||ref)}</span><span>${S.read[ref]?'READ \u2713':'+10 XP'}</span></a>`}
 sheet.addEventListener('click',e=>{
   const a=e.target.closest('a.read,a[data-ref]');if(!a)return;
