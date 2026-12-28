@@ -1,6 +1,7 @@
-// Selah community board for Servants of Christ.
+// Selah community board for Servants of Christ. Ranks everyone by total XP from every game.
 // Paste this whole file into Extensions > Apps Script of a new Google Sheet, then Deploy > New deployment > Web app
 // (Execute as: Me, Who has access: Anyone). Copy the Web app URL into selah/config.js.
+// UPDATING an existing deployment: paste this over the old code, then Deploy > Manage deployments > pencil > Version: New version > Deploy (the URL stays the same).
 
 function sheet_(name, header) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -34,6 +35,12 @@ function doGet(e) {
     var list = Object.keys(best).map(function (k) { return best[k]; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 20);
     return json_({ board: list });
   }
+  if (p.action === 'xpboard') {
+    var xrows = sheet_('xp', ['name', 'xp', 'time']).getDataRange().getValues().slice(1);
+    var xl = xrows.map(function (r) { return { name: r[0], xp: Number(r[1]) || 0 }; })
+      .sort(function (a, b) { return b.xp - a.xp; }).slice(0, 20);
+    return json_({ board: xl });
+  }
   if (p.action === 'checkins') {
     var rows2 = sheet_('checkins', ['day', 'name', 'time']).getDataRange().getValues().slice(1);
     var seen = {}, names = [];
@@ -62,7 +69,19 @@ function doPost(e) {
       return json_({ ok: true });
     }
     if (!name || badName_(name)) return json_({ ok: false });
-    if (b.action === 'score') {
+    if (b.action === 'xp') {
+      var xp = Math.max(0, Math.min(1000000, Math.round(Number(b.xp) || 0)));
+      var xs = sheet_('xp', ['name', 'xp', 'time']);
+      var xr = xs.getDataRange().getValues();
+      var found = false;
+      for (var i = 1; i < xr.length; i++) {
+        if (String(xr[i][0]).toLowerCase() === name.toLowerCase()) {
+          if (xp > Number(xr[i][1])) { xs.getRange(i + 1, 2, 1, 2).setValues([[xp, new Date()]]); }
+          found = true; break;
+        }
+      }
+      if (!found) xs.appendRow([name, xp, new Date()]);
+    } else if (b.action === 'score') {
       var score = Math.max(0, Math.min(9000, Math.round(Number(b.score) || 0)));
       sheet_('scores', ['week', 'name', 'score', 'time']).appendRow([b.week, name, score, new Date()]);
     } else if (b.action === 'checkin') {
