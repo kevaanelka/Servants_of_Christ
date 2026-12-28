@@ -69,6 +69,20 @@ function doPost(e) {
       return json_({ ok: true });
     }
     if (!name || badName_(name)) return json_({ ok: false });
+    if (b.action === 'xpsync') {
+      // adds this device's new XP to the name's running total, so progress continues across devices
+      var d = Math.max(0, Math.min(100000, Math.round(Number(b.delta) || 0)));
+      var ys = sheet_('xp', ['name', 'xp', 'time']);
+      var yr = ys.getDataRange().getValues();
+      var total = d, row = -1;
+      for (var k = 1; k < yr.length; k++) {
+        if (String(yr[k][0]).toLowerCase() === name.toLowerCase()) { row = k + 1; total = (Number(yr[k][1]) || 0) + d; break; }
+      }
+      total = Math.min(total, 1000000);
+      if (row > 0) { if (d > 0) ys.getRange(row, 2, 1, 2).setValues([[total, new Date()]]); }
+      else ys.appendRow([name, total, new Date()]);
+      return json_({ ok: true, total: total });
+    }
     if (b.action === 'xp') {
       var xp = Math.max(0, Math.min(1000000, Math.round(Number(b.xp) || 0)));
       var xs = sheet_('xp', ['name', 'xp', 'time']);
