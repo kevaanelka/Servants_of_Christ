@@ -96,7 +96,7 @@ function intro(o){
 function results(o){
   const mult=readToday()?1.25:1,xp=Math.round(o.xp*mult);
   const best=S.best[o.id]||0,isBest=o.score>best;if(isBest){S.best[o.id]=o.score}S.plays++;save();
-  const up=addXP(xp);
+  const up=addXP(xp);try{JOURNEY.track('play:'+o.id)}catch(e){}
   show(`${head(o.title)}
   <div class="card hero" style="animation:rise .5s both"><div class="kicker">${esc(o.kicker||'Result')}</div><div class="num" id="big">0</div>
     <div class="small" style="margin-top:6px">${isBest&&best?'<b style="color:var(--teal)">New personal best!</b> ':''}${esc(o.sub||'')}</div>
@@ -132,7 +132,7 @@ async function apiGet(q){const r=await fetch(API()+'?'+new URLSearchParams(q).to
 async function apiPost(b){const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});if(!r.ok)throw new Error('http '+r.status);const d=await r.json();if(!d||d.ok!==true){const e=new Error('rejected');e.rejected=true;throw e}return d}
 let _lbData=null,_lbT=0;
 function lbRender(){let el=document.getElementById('lb');
-  if(!el){el=document.createElement('div');el.id='lb';el.setAttribute('role','button');el.onclick=()=>{sfx.tap();gBoard()};document.body.appendChild(el)}
+  if(!el){el=document.createElement('div');el.id='lb';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Open the community leaderboard');el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};el.onclick=()=>{sfx.tap();gBoard()};document.body.appendChild(el)}
   if(!_lbData||!_lbData.length){el.style.display='none';return}
   const me=(S.nick||'').toLowerCase();
   el.style.display='';el.innerHTML='<div class="lbk">Top 3 \u00b7 XP</div>'+_lbData.map((r,i)=>`<div class="lbr${String(r.name).toLowerCase()===me?' me':''}"><b>${i+1}</b><span>${esc(r.name)}</span><em>${fm(r.xp)}</em></div>`).join('')}
@@ -200,15 +200,19 @@ async function wireCheckin(){
 
 if(API()){lbRefresh();setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('scr-open'))lbRefresh()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)lbRefresh()})}
 /* ---------- menu, settings, save code, tour, report, about ---------- */
+const TODN={auto:'Auto',dawn:'Dawn',day:'Day',dusk:'Sunset',night:'Night'};window.__todMode=(S.tod||'auto');const mq=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');function applyCalm(){window.__calm=S.calm!=null?!!S.calm:!!(mq&&mq.matches)}applyCalm();
 function applyLow(){document.body.classList.toggle('low',!!S.low);window.__low=!!S.low;try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 function copyText(t){try{return navigator.clipboard.writeText(t).then(()=>true,()=>false)}catch(e){return Promise.resolve(false)}}
 function gMenu(){
   show(`${head('Menu')}
-  <div class="card" style="animation:rise .4s both"><div class="kicker">Settings</div>
+  <div class="card" style="animation:rise .4s both"><button class="btn" id="mJourney" style="width:100%">Journey: quests, badges &amp; streak</button></div>
+  <div class="card"><div class="kicker">Settings</div>
    <div class="stat"><span>Language</span><button class="btn sm ghost" id="mLang">${(window.I18N&&I18N.lang==='id')?'Bahasa Indonesia':'English'}</button></div>
    <div class="stat"><span>3D climb</span><button class="btn sm ghost" id="mTD">${S.no3d===false?'3D':'2D'}</button></div>
    <div class="stat"><span>Sound</span><button class="btn sm ghost" id="mSnd">${S.mute?'Off':'On'}</button></div>
    <div class="stat"><span>Low graphics<br><small class="small">Smoother on older phones</small></span><button class="btn sm ghost" id="mLow">${S.low?'On':'Off'}</button></div>
+   <div class="stat"><span>Time of day<br><small class="small">Auto follows your clock</small></span><button class="btn sm ghost" id="mTod">${TODN[S.tod||'auto']}</button></div>
+   <div class="stat"><span>Gentle motion<br><small class="small">Fewer moving details</small></span><button class="btn sm ghost" id="mCalm">${window.__calm?'On':'Off'}</button></div>
    <div class="stat"><span>Your name<br><small class="small">Shown on the community board</small></span></div>
    <div class="askrow"><input id="mNick" maxlength="20" placeholder="Your name" value="${esc(S.nick||'')}" autocomplete="off"><button class="btn sm ghost" id="mNs">Save</button></div></div>
   <div class="card"><div class="kicker">Help</div><div class="menul">
@@ -218,6 +222,9 @@ function gMenu(){
   $('#mLang').onclick=()=>{I18N.set(I18N.lang==='id'?'en':'id')};
   $('#mTD').onclick=()=>{S.no3d=S.no3d===false;save();gMenu()};
   $('#mLow').onclick=()=>{S.low=!S.low;save();applyLow();gMenu()};
+  $('#mJourney').onclick=()=>{sfx.tap();JOURNEY.open()};
+  $('#mCalm').onclick=()=>{S.calm=!window.__calm;save();applyCalm();gMenu()};
+  $('#mTod').onclick=()=>{const o=['auto','dawn','day','dusk','night'];S.tod=o[(o.indexOf(S.tod||'auto')+1)%o.length];window.__todMode=S.tod;save();gMenu()};
   $('#mNs').onclick=async()=>{const n=cleanNick($('#mNick').value);if(!n){toast('Add your name first');return}const r=await claimName(n);toast(r.ok?claimMsg(n,r):r.rej?'That name was not accepted':'Could not reach the board')};
   $('#mTour').onclick=()=>{sfx.tap();gTour()};$('#mSave').onclick=()=>{sfx.tap();gSave()};
   if($('#mBoard'))$('#mBoard').onclick=()=>{sfx.tap();gBoard()};$('#mRep').onclick=()=>{sfx.tap();gReport('Menu')};$('#mAbout').onclick=()=>{sfx.tap();gAbout()};
@@ -244,6 +251,7 @@ function gTour(){
   draw();
 }
 function gSave(){
+  if(window.JOURNEY)return JOURNEY.backup();
   let code='';try{code='SELAH1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){}
   show(`${head('Save code')}
   <div class="card" style="animation:rise .4s both"><div class="kicker">Back up</div><p class="small">Your progress lives only in this browser. Copy this code and keep it somewhere safe. Paste it on a new phone to continue.</p>
@@ -283,6 +291,7 @@ function gScroll(){
   <div class="scroll" style="animation:rise .6s both"><div class="kicker" style="color:#8a5c14">Verse of the day · fill in the blank</div><div class="small" style="color:#6b5530;margin:4px 0 10px">${esc(V.c)}</div><p class="vq">\u201c${vt}\u201d</p><div class="ref">${esc(V.r)} · KJV</div>
    ${vd?`<div class="vdone">\u2713 Solved today. Come back tomorrow for a new verse.</div>`:`<div class="chips" id="chips">${opts.map(o=>`<button class="chip2" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="askrow" style="margin-top:10px"><input id="vin" class="vin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="or type the missing word"><button class="btn" id="vgo">Check</button></div><div class="small" id="vmsg" style="color:#6b5530;margin-top:8px">Read the verse, then pick or type the word that fits. <b>+25 XP, +2 hints</b>, and it keeps your streak.</div>`}
   </div>
+  ${window.JOURNEY?`<div class="card"><div class="stat" style="border:0;padding:0;align-items:center"><span><b>Today\u2019s quests</b> ${JOURNEY.quests().ids.filter(k=>JOURNEY.quests().done[k]).length}/3<br><small class="small">Quests, badges and streak rewards</small></span><button class="btn sm" id="jgo">Journey</button></div></div>`:''}
   ${checkinCard()}
   <div class="week">${week.join('')}</div><div class="small" style="text-align:center;margin-top:-6px">${st?`${st}-day streak`:'Start a streak: solve today\u2019s verse'} · A solved verse gives a ×1.25 XP bonus in every game.</div>
   <div class="card">${readLink(V.r,'Read the whole passage: '+V.r)}</div>
@@ -294,11 +303,11 @@ function gScroll(){
    <div class="stat"><span>Hints in your pack</span><b>${S.hints}</b></div>
    <div class="stat"><span>Games played</span><b>${S.plays}</b></div></div>`);
   wireClose();wireCheckin();
-  const dg=$('#dcgo');if(dg)dg.onclick=()=>{sfx.tap();gRare()};const tg=$('#tentgo');if(tg)tg.onclick=()=>{sfx.tap();gTent()};
+  const dg=$('#dcgo');if(dg)dg.onclick=()=>{sfx.tap();gRare()};const jg=$('#jgo');if(jg)jg.onclick=()=>{sfx.tap();JOURNEY.open()};const tg=$('#tentgo');if(tg)tg.onclick=()=>{sfx.tap();gTent()};
   if(vd)return;
   let tries=0;
   const win=()=>{
-    S.days[dkey()]=1;S.verseDone[dkey()]=1;S.read[V.r]=S.read[V.r]||0;S.hints+=2;save();addXP(tries===0?35:25);hud();sfx.win();World.burst(110);toast(tries===0?'First try! +35 XP, +2 hints':'Solved. +25 XP, +2 hints');
+    S.days[dkey()]=1;S.verseDone[dkey()]=1;S.read[V.r]=S.read[V.r]||0;S.hints+=2;save();addXP(tries===0?35:25);hud();try{JOURNEY.track('verse')}catch(e){}sfx.win();World.burst(110);toast(tries===0?'First try! +35 XP, +2 hints':'Solved. +25 XP, +2 hints');
     const b=$('#blk');if(b){b.textContent=V.a;b.classList.add('got')}later(gScroll,1300);
   };
   const bad=(el)=>{tries++;sfx.bad();if(el){el.disabled=true;el.classList.add('no')}const r=$('#blk');if(r){r.classList.remove('shk');void r.offsetWidth;r.classList.add('shk')}$('#vmsg').textContent=tries>=3?'Look again at the verse. The word is in the sentence\u2019s meaning. Tap Read the whole passage if you want context.':'Not quite. Read it again slowly.'};
@@ -337,7 +346,7 @@ function gPond(){
   every(()=>{left--;const t=$('#brt');if(t&&left%4===0){ph++;t.textContent=ph%2?'Breathe out':'Breathe in'}
     if(left>0)b.textContent='Stay with it for '+left+' seconds';
     else{clearTM();b.disabled=false;b.textContent='Amen \u00b7 +10 XP';
-      b.onclick=()=>{S.selah[dkey()]=1;save();addXP(10);sfx.win();World.burst(40);toast('A quiet moment. +10 XP');closeScreen()}}},1000);
+      b.onclick=()=>{S.selah[dkey()]=1;save();addXP(10);try{JOURNEY.track('pond')}catch(e){}sfx.win();World.burst(40);toast('A quiet moment. +10 XP');closeScreen()}}},1000);
 }
 const SHEEP_CLUES=['near the still water','at the foot of the mountain','by the old wooden bridge','near the lamplighter\u2019s cottage','across the river, close to the watchtower','somewhere south of the campfire'];
 const sheepSpot=()=>(dayIndex()*7+3)%SHEEP_CLUES.length;
@@ -352,7 +361,7 @@ function gMeadow(){
   wireClose();$('#mgo').onclick=closeScreen;
 }
 function onSheepFound(){
-  S.sheep=S.sheep||{};if(S.sheep[dkey()])return;S.sheep[dkey()]=1;save();addXP(20);sfx.win();World.burst(60);toast('You found the lost sheep. +20 XP');
+  S.sheep=S.sheep||{};if(S.sheep[dkey()])return;S.sheep[dkey()]=1;save();addXP(20);try{JOURNEY.track('sheep')}catch(e){}sfx.win();World.burst(60);toast('You found the lost sheep. +20 XP');
 }
 function gStory(id){
   const ST=STORIES.find(s=>s.id===id)||STORIES[0];S.stories=S.stories||{};const done=!!S.stories[ST.id];
@@ -366,7 +375,7 @@ function gStory(id){
   wireClose();
   $('#slib').onclick=()=>{sfx.tap();gLibrary('all')};
   $('#sfin').onclick=()=>{
-    if(!S.stories[ST.id]){S.stories[ST.id]=1;S.days[dkey()]=1;save();addXP(20);hud();sfx.win();World.burst(60);toast('Story read. +20 XP');later(()=>gStory(nextUnread().id),700)}else{sfx.tap();gStory(nextUnread().id)}
+    if(!S.stories[ST.id]){S.stories[ST.id]=1;S.days[dkey()]=1;save();addXP(20);hud();try{JOURNEY.track('story')}catch(e){}sfx.win();World.burst(60);toast('Story read. +20 XP');later(()=>gStory(nextUnread().id),700)}else{sfx.tap();gStory(nextUnread().id)}
   };
 }
 function gLibrary(f){
@@ -777,7 +786,10 @@ $('#pGo').onclick=()=>{const id=$('#prompt').dataset.id;if(id){sfx.tap();GAMES[i
 $('#menu').onclick=()=>{sfx.tap();gMenu()};applyLow();
 $('#mute').onclick=()=>{S.mute=!S.mute;AFX.mute(S.mute);save();hud();if(!S.mute)sfx.good()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&scr.classList.contains('open'))closeScreen()});
+document.body.classList.remove('started');
+window.__nolabel=true;window.__cam={get x(){return 1050+Math.sin(performance.now()/7000)*36},get y(){return 1302-(innerWidth/innerHeight>1.2?30:0)+Math.cos(performance.now()/9000)*10},get z(){return innerWidth/innerHeight>1.2?Math.max(1.2,Math.min(1.8,innerHeight/540)):Math.max(1.1,Math.min(1.6,innerWidth/250))}};
 $('#start').onclick=()=>{
+  document.body.classList.add('started');window.__cam=null;window.__nolabel=false;
   try{tone(1,.01,'sine',.0001)}catch(e){}
   sfx.win();window.__started=1;if(!S.tour&&!window.__challenge)setTimeout(gTour,1800);try{AFX.amb(true)}catch(e){}$('#splash').classList.add('gone');World.burst(60,innerWidth/2,innerHeight*.3);
   if(window.__challenge){setTimeout(()=>{window.__challenge();window.__challenge=null},1400)}else setTimeout(()=>{if(!scr.classList.contains('open'))toast(readToday()?'Welcome back, pilgrim':'Use the stick to explore, or tap a place')},1500);
@@ -786,5 +798,6 @@ const chm=/#c=(\d+)(?:&b=(\d+))?/.exec(location.hash||'');
 if(chm)window.__challenge=()=>{const sd=+chm[1];climbStart(seededPick(RPOOL,ROUNDS,sd),false,sd,chm[2]?+chm[2]:0)};
 hud();
 World.setSheep(sheepSpot(),!!(S.sheep&&S.sheep[dkey()]));World.onFind(onSheepFound);
+window.__SX={S,dkey,streak,addXP,save,toast,sfx,show,head,esc,closeScreen,wireClose,copyText,$};
 window.__selah={S,gMenu,gAbout,gSave,gTour,gReport,gBoard,gTent,gPond,gMeadow,vIndex,gStory,gLibrary,gCodex,gScroll,gRare,gLinks,gHeresy,gCase,matchRare,RPOOL};
 })();

@@ -505,3 +505,52 @@ body.low::after{display:none}
 #lb .lbr.me span{color:var(--gold2,#f4c873);font-weight:700}
 body.scr-open #lb{display:none!important}
 body.near #lb{display:none!important}
+
+/* ===== v2 polish (staging): leaderboard + place card coexist, focus, tap targets, numerals ===== */
+:root{--ease2:cubic-bezier(.2,.8,.2,1)}
+#lb{transition:width .35s var(--ease2),padding .35s var(--ease2),opacity .3s,transform .3s var(--ease2);outline:none}
+#lb:focus-visible,.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold2,#f4c873);outline-offset:2px}
+#lb .lbk::after{content:" ›";opacity:.7}
+#lb em,#hud b,.vXp,#vBar{font-variant-numeric:tabular-nums}
+/* near a place: collapse to a one-line chip and show the place card below it */
+body.near #lb{display:block!important;width:auto;max-width:calc(100vw - 130px);padding:4px 10px}
+body.near #lb .lbk{display:none}
+body.near #lb .lbr:nth-of-type(n+3){display:none}
+body.near #lb .lbr::before{content:"★";color:var(--gold2,#f4c873);font-size:11px;margin-right:2px}
+body.near #lb .lbr b{width:auto}
+body.near #prompt{top:calc(96px + var(--sat))!important}
+@media (min-width:720px){
+  body.near #lb{width:148px;padding:7px 10px 8px}
+  body.near #lb .lbk{display:block}
+  body.near #lb .lbr:nth-of-type(n+3){display:flex}
+  body.near #lb .lbr::before{display:none}
+  body.near #prompt{top:calc(60px + var(--sat))!important;left:calc(max(14px,env(safe-area-inset-left,0px)) + 164px)!important;max-width:min(420px,calc(100vw - 340px))!important}
+}
+body.scr-open #lb{display:none!important}
+/* consistent controls */
+.btn{min-height:44px}.btn.sm{min-height:38px}
+.btn,.tile,.opt,.chip,.note{transition:transform .18s var(--ease2),box-shadow .2s,background .2s,filter .2s}
+h1,h2,h3{text-wrap:balance}
+@media (max-width:359px){#lb{width:132px}#prompt{padding:8px 12px!important}}
+@media (prefers-reduced-motion:reduce){#lb{transition:none}}
+/* journey */
+.jq{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.jq .jc{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold,#e0a83e);display:grid;place-items:center;color:#1a1405;font-weight:800}
+.jq.on .jc{background:var(--gold2,#f4c873);border-color:var(--gold2,#f4c873)}
+.jq .jt{flex:1;min-width:0;font-size:14.5px;line-height:1.3}.jq.on .jt{opacity:.6;text-decoration:line-through}
+.jbar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}.jbar i{display:block;height:100%;background:linear-gradient(90deg,#e0a83e,#f4c873);transition:width .5s var(--ease2,ease)}
+.jgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.jb{padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);opacity:.5;display:flex;flex-direction:column;gap:2px;min-width:0}
+.jb.on{opacity:1;border-color:rgba(244,200,115,.5);background:rgba(244,200,115,.08)}
+.jb .ji{font-size:18px;color:var(--gold2,#f4c873)}.jb b{font-size:13.5px}.jb small{font-size:11.5px;opacity:.75;line-height:1.3}
+
+/* ===== living start screen: the real world behind the title ===== */
+#splash{background:linear-gradient(180deg,rgba(7,12,8,.55) 0%,rgba(7,12,8,.18) 22%,rgba(7,12,8,0) 36%,rgba(7,12,8,0) 62%,rgba(7,12,8,.55) 80%,rgba(7,12,8,.82) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;justify-content:space-between!important;padding:calc(34px + var(--sat)) 24px calc(30px + var(--sab))!important;gap:0!important}
+#splash .st,#splash .sb{display:flex;flex-direction:column;align-items:center;gap:12px}
+#splash h1{text-shadow:0 2px 24px rgba(0,0,0,.7),0 0 40px rgba(244,200,115,.25)!important}
+#splash .tag,#splash .meaning{text-shadow:0 1px 14px rgba(0,0,0,.9)}
+#splash .meaning{color:#d7dccb!important}
+#splash .btn{box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 30px rgba(244,200,115,.35)}
+#splash{transition:opacity 1.1s var(--ease2,ease),visibility 1.1s}
+body:not(.started) :is(#hud,#dock,#joy,#act,#mini,#lb,#prompt){opacity:0!important;pointer-events:none!important}
+@media (max-height:560px){#splash .meaning{display:none}#splash .cross{display:none}}
