@@ -402,7 +402,7 @@ function parseRare(def){
   Object.keys(def.tiers).forEach(t=>def.tiers[t].forEach(raw=>{
     const [main,ref]=raw.split('@');const [disp,al]=main.split('=');
     const e={disp:disp.trim(),pts:+t,ref:ref||null,keys:[]};
-    const add=k=>{k=norm(k);if(k&&!e.keys.includes(k))e.keys.push(k)};add(disp);if(al)al.split(',').forEach(add);entries.push(e)}));
+    const add=k=>{k=norm(k);if(k&&!e.keys.includes(k))e.keys.push(k)};add(disp);if(al)al.split(',').forEach(add);e.o=def.tiers[t].indexOf(raw)/Math.max(1,def.tiers[t].length);entries.push(e)}));
   const map=new Map();entries.forEach(e=>e.keys.forEach(k=>{if(!map.has(k))map.set(k,e)}));
   return {def,entries,map};
 }
@@ -429,11 +429,12 @@ const TIERN={1:'COMMON',3:'UNCOMMON',6:'RARE',10:'DEEP CUT'};
 const TIERC={1:'#cfe3ff',3:'#79b8ff',6:'#b88cff',10:'#ffd37a'};
 /* v12: rarity from real KJV mention counts (data-freq.js). Hand tier is kept only when a key has no count. */
 const F=window.KJVF||{},CNT_MID={1:300,3:80,6:20,10:3},tierOfCnt=c=>c>=150?1:c>=40?3:c>=10?6:10,TSTEP=[1,3,6,10];
-RPOOL.forEach(P=>{if(P.def.books)return;P.entries.forEach(e=>{let c=0;e.keys.forEach(k=>{c=Math.max(c,F[k]||0)});e.cnt=c;if(!c)return;
+/* v13: tier = popularity (the hand tier). The KJV count only nudges an entry one step when it disagrees by two or more steps, and never touches tier 1 (the answers everyone says). */
+RPOOL.forEach(P=>{if(P.def.books)return;P.entries.forEach(e=>{let c=0;e.keys.forEach(k=>{c=Math.max(c,F[k]||0)});e.cnt=c;if(!c||e.pts===1)return;
   const nt=tierOfCnt(c),hi=TSTEP.indexOf(e.pts),ni=TSTEP.indexOf(nt);
-  e.pts=ni>=hi?nt:TSTEP[hi-1>=ni?hi-1:ni]})});
+  if(ni-hi>=2)e.pts=TSTEP[hi+1];else if(hi-ni>=2)e.pts=TSTEP[hi-1]})});
 RPOOL.forEach(P=>{const by={};P.entries.forEach(e=>{(by[e.pts]=by[e.pts]||[]).push(e)});
-  Object.keys(by).forEach(t=>by[t].sort((a,b)=>((b.cnt||CNT_MID[t])-(a.cnt||CNT_MID[t]))));
+  Object.keys(by).forEach(t=>{const sc=e=>.55*(1-(e.o||0))+.45*Math.min(1,Math.log(1+(e.cnt||CNT_MID[t]))/Math.log(1500));by[t].sort((a,b)=>sc(b)-sc(a))});
   Object.keys(by).forEach(t=>{const arr=by[t],n=arr.length;arr.forEach((e,i)=>{const f=n>1?i/(n-1):.5,r=DEPTH_RANGE[t],q=PCT_RANGE[t];e.dm=Math.round((r[0]+(r[1]-r[0])*f)/5)*5;e.pct=q[0]+(q[1]-q[0])*f})})});
 const fm=n=>Math.round(n).toLocaleString('en-US');
 const pctTxt=p=>'~'+(p<1?p.toFixed(2):Math.round(p))+'% of players';
